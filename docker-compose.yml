@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: examora_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: examora_user
+      POSTGRES_PASSWORD: examora_secure_password
+      POSTGRES_DB: examora_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U examora_user -d examora_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: examora_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://examora_user:examora_secure_password@db:5432/examora_db
+      - SECRET_KEY=examora_prod_secret_key_change_in_production_2026
+      - AI_DEMO_MODE=true
+      - AI_PROVIDER=gemini
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/uploads:/app/backend/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: examora_frontend
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      - VITE_API_URL=http://localhost:8000/api
+    ports:
+      - "5173:5173"
+
+volumes:
+  postgres_data:
