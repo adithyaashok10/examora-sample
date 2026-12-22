@@ -14,6 +14,9 @@ export interface User {
   full_name: string;
   role: UserRole;
   is_active: boolean;
+  enrolled_courses?: string[];
+  academic_year?: string | null;
+  semester?: string | null;
   created_at: string;
 }
 
@@ -84,6 +87,10 @@ export interface Exam {
   passing_marks: number;
   pass_grade?: string | null;
   max_attempts?: number;
+  target_course?: string | null;
+  target_year?: string | null;
+  target_semester?: string | null;
+  restrict_by_enrollment?: boolean;
   status: ExamStatus;
   start_time?: string;
   end_time?: string;
@@ -297,12 +304,23 @@ export interface ExamSubmissionsOverview {
 }
 
 
+export interface ExtractedColorDetail {
+  color: string;
+  percentage: number;
+  hex: string;
+}
+
 export interface ExtractedImageInfo {
   image_id: string;
   image_url: string;
   page_number: number;
   image_type: string;
   alt_text?: string | null;
+  diagram_description?: string | null;
+  color_summary?: string | null;
+  detected_colors?: string[];
+  color_details?: ExtractedColorDetail[];
+  ocr_text?: string | null;
   bbox?: number[];
 }
 

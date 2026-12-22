@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { api } from '../services/api';
 import { StudentResultDetail, StudentSubmissionResultReview } from '../types';
 import { MathRenderer } from '../components/MathRenderer';
+import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
 import {
   Award, CheckCircle2, XCircle, Clock, Calendar, ArrowLeft,
   FileText, Check, ChevronRight, X, Printer, BookOpen, AlertCircle
@@ -13,6 +14,8 @@ export const StudentResultsPage: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedReview, setSelectedReview] = useState<StudentSubmissionResultReview | null>(null);
   const [reviewLoading, setReviewLoading] = useState<boolean>(false);
+  const reviewDialogRef = useRef<HTMLDivElement>(null);
+  const closeReviewBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     api.getStudentResults()
@@ -20,6 +23,17 @@ export const StudentResultsPage: React.FC = () => {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  const handleCloseReview = useCallback(() => {
+    setSelectedReview(null);
+  }, []);
+
+  useDialogFocusTrap(
+    Boolean(selectedReview),
+    reviewDialogRef,
+    handleCloseReview,
+    closeReviewBtnRef
+  );
 
   const handleOpenReview = async (submissionId: number) => {
     setReviewLoading(true);
@@ -36,17 +50,6 @@ export const StudentResultsPage: React.FC = () => {
   const handlePrint = () => {
     window.print();
   };
-
-  // Keyboard escape handler for review modal
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedReview) {
-        setSelectedReview(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedReview]);
 
   if (loading) {
     return (
@@ -249,6 +252,8 @@ export const StudentResultsPage: React.FC = () => {
       {/* Detailed Scorecard Breakdown Modal */}
       {selectedReview && (
         <div
+          ref={reviewDialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="scorecard-title"
@@ -275,8 +280,9 @@ export const StudentResultsPage: React.FC = () => {
                   <Printer className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => setSelectedReview(null)}
-                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  ref={closeReviewBtnRef}
+                  onClick={handleCloseReview}
+                  className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white focus:ring-2 focus:ring-teal-500"
                   aria-label="Close scorecard modal"
                 >
                   <X className="w-4 h-4" />
@@ -383,7 +389,7 @@ export const StudentResultsPage: React.FC = () => {
             {/* Modal Close Button */}
             <div className="pt-2 flex justify-end">
               <button
-                onClick={() => setSelectedReview(null)}
+                onClick={handleCloseReview}
                 className="px-6 py-2.5 bg-slate-900 dark:bg-slate-800 text-white rounded-xl text-xs font-bold hover:bg-slate-800"
               >
                 Close Scorecard

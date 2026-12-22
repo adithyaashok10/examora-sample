@@ -316,16 +316,13 @@ class QuestionReconstructor:
                             q["table_data"] = t
                             q["table_found"] = True
 
-            # 4. Diagram references
-            if any(k in q_low for k in ["diagram", "circuit", "graph", "plot", "figure", "draw", "shown below"]):
+            # 4. Diagram / image references
+            if any(k in q_low for k in ["diagram", "circuit", "graph", "plot", "figure", "draw", "shown below", "image", "picture", "photo", "chart"]):
                 q["question_type"] = "diagram"
-                q["diagram_description"] = f"Diagram referenced in question {q['question_number']}."
                 for img in extracted_images:
                     if img.get("page_number") in q.get("pages", [q.get("page_number")]) and not img.get("is_duplicate"):
                         if img.get("image_type") not in ["stamp_or_logo", "scanned_page"]:
-                            q["images"].append(img)
-                            q["image_url"] = img.get("image_url")
-                            q["image_found"] = True
+                            cls._attach_image_to_question(q, img)
                             break
 
             # 5. Verification flag
@@ -447,16 +444,7 @@ class QuestionReconstructor:
                 for q in img_qs:
                     q["source_type"] = "image_ocr"
                     q["extraction_confidence"] = min(q["extraction_confidence"], img.get("ocr_confidence", 0.88))
-                    q["images"].append({
-                        "image_id": img["image_id"],
-                        "image_url": img["image_url"],
-                        "page_number": img["page_number"],
-                        "image_type": "question_image",
-                        "alt_text": f"Scanned question {q['question_number']} graphic content.",
-                        "bbox": img.get("bbox")
-                    })
-                    q["image_url"] = img["image_url"]
-                    q["image_found"] = True
+                    cls._attach_image_to_question(q, img, image_type_override="question_image")
                 all_raw_questions.extend(img_qs)
             else:
                 # Check if it's an equation image
@@ -732,6 +720,61 @@ class QuestionReconstructor:
         return unique_questions
 
     @classmethod
+    def _attach_image_to_question(
+        cls,
+        q: Dict[str, Any],
+        img: Dict[str, Any],
+        image_type_override: Optional[str] = None
+    ) -> None:
+        """
+        Attaches a JSON-safe image record to a question and generates a color-aware
+        draft description for blind, low-vision, and color-blind accessibility.
+        """
+        if any(i.get("image_id") == img.get("image_id") for i in q.get("images", [])):
+            return
+
+        raw_bytes = img.get("raw_bytes")
+        if raw_bytes and not img.get("ocr_text"):
+            try:
+                ocr_res = OCREngine.ocr_image_bytes(raw_bytes)
+                img["ocr_text"] = ocr_res.get("text", "")
+            except Exception:
+                pass
+
+        alt_info = AIService.generate_image_description(
+            img.get("image_url"),
+            context=q.get("question_text", ""),
+            image_bytes=raw_bytes,
+            ocr_text=img.get("ocr_text", "")
+        )
+        draft_alt = alt_info.get("suggested_alt_text")
+        draft_diag = alt_info.get("suggested_diagram_description")
+
+        attachment = {
+            "image_id": img.get("image_id"),
+            "image_url": img.get("image_url"),
+            "page_number": img.get("page_number", q.get("page_number", 1)),
+            "image_type": image_type_override or img.get("image_type", "diagram"),
+            "alt_text": draft_alt,
+            "diagram_description": draft_diag,
+            "color_summary": alt_info.get("color_summary"),
+            "detected_colors": alt_info.get("detected_colors", []),
+            "color_details": alt_info.get("color_details", []),
+            "ocr_text": alt_info.get("ocr_labels") or img.get("ocr_text") or "",
+            "bbox": img.get("bbox"),
+        }
+
+        q.setdefault("images", []).append(attachment)
+        if not q.get("image_url"):
+            q["image_url"] = img.get("image_url")
+        if not q.get("image_alt_text"):
+            q["image_alt_text"] = draft_alt
+        if not q.get("diagram_description"):
+            q["diagram_description"] = draft_diag
+        q["image_found"] = True
+        q["requires_manual_verification"] = True
+
+    @classmethod
     def _associate_assets(
         cls,
         questions: List[Dict[str, Any]],
@@ -740,10 +783,12 @@ class QuestionReconstructor:
     ) -> List[Dict[str, Any]]:
         """
         Associates extracted diagrams, circuits, graphs, and tables with their respective questions.
-        Generates draft accessibility alt-text using AIService.
+        Generates color-aware draft accessibility descriptions using AIService.
         """
-        # Map tables
-        for idx, q in enumerate(questions):
+        assigned_image_ids = set()
+
+        # Pass 1: Map tables and explicitly referenced visual diagrams/images
+        for q in questions:
             q_page = q.get("page_number", 1)
             q_text = q.get("question_text", "").lower()
 
@@ -758,33 +803,38 @@ class QuestionReconstructor:
                             q["requires_manual_verification"] = True
                         break
 
-            wants_diagram = any(k in q_text for k in ["figure", "diagram", "circuit", "graph", "plot", "chart", "shown below", "in the image", "schematic"])
+            wants_visual = any(k in q_text for k in [
+                "figure", "diagram", "circuit", "graph", "plot", "chart",
+                "shown below", "shown above", "in the image", "schematic",
+                "picture", "photo", "image", "illustration", "color", "colour", "following visual"
+            ])
             for img in images:
                 if img.get("is_full_page_scan") or img.get("is_duplicate"):
                     continue
+                if img.get("image_id") in assigned_image_ids:
+                    continue
 
                 img_page = img.get("page_number", 1)
-                if img_page == q_page and (wants_diagram or len(questions) == 1 or q.get("question_type") == "diagram"):
-                    # Check if already attached
-                    if not any(i["image_id"] == img["image_id"] for i in q["images"]):
-                        alt_info = AIService.generate_image_description(
-                            img.get("image_url"),
-                            context=q["question_text"]
-                        )
-                        draft_alt = alt_info.get("suggested_alt_text")
+                if img_page == q_page and (wants_visual or len(questions) == 1 or q.get("question_type") in ("diagram", "image")):
+                    cls._attach_image_to_question(q, img)
+                    assigned_image_ids.add(img["image_id"])
+                    break
 
-                        q["images"].append({
-                            "image_id": img["image_id"],
-                            "image_url": img["image_url"],
-                            "page_number": img_page,
-                            "image_type": img.get("image_type", "diagram"),
-                            "alt_text": draft_alt,
-                            "bbox": img.get("bbox")
-                        })
-                        q["image_url"] = img["image_url"]
-                        q["image_alt_text"] = draft_alt
-                        q["image_found"] = True
-                        q["requires_manual_verification"] = True
-                        break
+        # Pass 2: Attach any remaining unassigned embedded diagrams/figures on a page to a question on that page
+        for img in images:
+            if img.get("is_full_page_scan") or img.get("is_duplicate"):
+                continue
+            if img.get("image_type") in ("stamp_or_logo", "scanned_page", "equation"):
+                continue
+            if img.get("image_id") in assigned_image_ids:
+                continue
+
+            img_page = img.get("page_number", 1)
+            candidate_qs = [q for q in questions if q.get("page_number", 1) == img_page and not q.get("image_found")]
+            if not candidate_qs:
+                candidate_qs = [q for q in questions if q.get("page_number", 1) == img_page]
+            if candidate_qs:
+                cls._attach_image_to_question(candidate_qs[0], img)
+                assigned_image_ids.add(img["image_id"])
 
         return questions

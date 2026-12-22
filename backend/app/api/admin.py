@@ -8,9 +8,10 @@ from backend.app.models.models import (
     User, UserRole, Exam, ExamStatus, StudentSubmission, AuditLog
 )
 from backend.app.schemas.schemas import (
-    AdminDashboardStats, UserResponse, AuditLogResponse
+    AdminDashboardStats, UserResponse, AuditLogResponse, StudentCategorizationUpdate
 )
 from backend.app.security.deps import require_admin, log_audit_action
+from backend.app.api.exams import _clean_course_list
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
@@ -78,6 +79,36 @@ def update_user_role(
     log_audit_action(
         db, current_user.id, "CHANGE_USER_ROLE", "user", str(target_user.id),
         {"old_role": old_role, "new_role": new_role}
+    )
+    return target_user
+
+
+@router.put("/users/{user_id}/academic-profile", response_model=UserResponse)
+def update_user_academic_profile(
+    user_id: int,
+    payload: StudentCategorizationUpdate,
+    current_user: User = Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    target_user = db.query(User).filter(User.id == user_id).first()
+    if not target_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    cleaned_courses = _clean_course_list(payload.enrolled_courses)
+
+    target_user.enrolled_courses = cleaned_courses
+    target_user.academic_year = (payload.academic_year or "").strip() or None
+    target_user.semester = (payload.semester or "").strip() or None
+    db.commit()
+    db.refresh(target_user)
+
+    log_audit_action(
+        db, current_user.id, "UPDATE_STUDENT_CATEGORIZATION", "user", str(target_user.id),
+        {
+            "enrolled_courses": cleaned_courses,
+            "academic_year": target_user.academic_year,
+            "semester": target_user.semester,
+        }
     )
     return target_user
 

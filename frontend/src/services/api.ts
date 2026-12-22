@@ -74,7 +74,15 @@ class ApiClient {
     });
   }
 
-  async register(data: { email: string; full_name: string; password: string; role: string }): Promise<User> {
+  async register(data: {
+    email: string;
+    full_name: string;
+    password: string;
+    role: string;
+    enrolled_courses?: string[];
+    academic_year?: string | null;
+    semester?: string | null;
+  }): Promise<User> {
     return this.request<User>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(data),
@@ -162,6 +170,35 @@ class ApiClient {
     return this.request<BulkExamActionResponse>('/exams/bulk-publish', {
       method: 'POST',
       body: JSON.stringify({ exam_ids: examIds }),
+    });
+  }
+
+  async getStudentsDirectory(filters?: { course?: string; year?: string; semester?: string }): Promise<User[]> {
+    const params = new URLSearchParams();
+    if (filters?.course) params.set('course', filters.course);
+    if (filters?.year) params.set('year', filters.year);
+    if (filters?.semester) params.set('semester', filters.semester);
+    const qs = params.toString();
+    return this.request<User[]>(`/exams/students/directory${qs ? `?${qs}` : ''}`);
+  }
+
+  async updateStudentCategorization(
+    studentId: number,
+    data: { enrolled_courses: string[]; academic_year?: string | null; semester?: string | null }
+  ): Promise<User> {
+    return this.request<User>(`/exams/students/${studentId}/categorization`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateAdminUserAcademicProfile(
+    userId: number,
+    data: { enrolled_courses: string[]; academic_year?: string | null; semester?: string | null }
+  ): Promise<User> {
+    return this.request<User>(`/admin/users/${userId}/academic-profile`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
     });
   }
 
@@ -262,6 +299,22 @@ class ApiClient {
   }
 
   // --- AI Engine ---
+  async generateImageDescription(imageUrl?: string | null, context?: string): Promise<{
+    suggested_alt_text: string;
+    suggested_diagram_description?: string;
+    color_summary?: string;
+    detected_colors?: string[];
+    color_details?: { color: string; percentage: number; hex: string }[];
+    confidence_score: number;
+    rationale?: string;
+    is_demo_generation: boolean;
+  }> {
+    return this.request(`/ai/image-description`, {
+      method: 'POST',
+      body: JSON.stringify({ image_url: imageUrl || undefined, context: context || '' }),
+    });
+  }
+
   async generateAISuggestion(issueId: number): Promise<AISuggestion> {
     return this.request<AISuggestion>(`/ai/suggestions/${issueId}/generate`, { method: 'POST' });
   }

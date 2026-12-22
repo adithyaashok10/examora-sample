@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { ExamSubmissionsOverview, FacultySubmissionSummary, StudentSubmissionResultReview } from '../types';
 import { MathRenderer } from '../components/MathRenderer';
+import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
 import {
   ArrowLeft, Users, CheckCircle2, Award, FileText,
   Clock, Search, Edit3, Check, X, ShieldCheck, ChevronRight
@@ -23,6 +24,13 @@ export const FacultySubmissionsPage: React.FC = () => {
   const [gradesMap, setGradesMap] = useState<Record<number, { marks: number; comments: string }>>({});
   const [facultyFeedback, setFacultyFeedback] = useState<string>('');
   const [savingGrades, setSavingGrades] = useState<boolean>(false);
+  const subDialogRef = useRef<HTMLDivElement>(null);
+  const subCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const closeSubmissionModal = useCallback(() => {
+    setSelectedSubId(null);
+    setSubmissionDetail(null);
+  }, []);
+  useDialogFocusTrap(Boolean(selectedSubId), subDialogRef, closeSubmissionModal, subCloseBtnRef);
 
   const fetchSubmissions = async () => {
     if (!examId) return;
@@ -288,11 +296,18 @@ export const FacultySubmissionsPage: React.FC = () => {
 
       {/* Detailed Grading Modal */}
       {selectedSubId && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div
+          ref={subDialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submission-evaluation-modal-title"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">
+                <h2 id="submission-evaluation-modal-title" className="text-xl font-black text-slate-900 dark:text-white">
                   Student Submission Evaluation
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -300,10 +315,10 @@ export const FacultySubmissionsPage: React.FC = () => {
                 </p>
               </div>
               <button
-                onClick={() => {
-                  setSelectedSubId(null);
-                  setSubmissionDetail(null);
-                }}
+                ref={subCloseBtnRef}
+                type="button"
+                aria-label="Close submission evaluation modal"
+                onClick={closeSubmissionModal}
                 className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-white rounded-xl"
               >
                 <X className="w-5 h-5" />

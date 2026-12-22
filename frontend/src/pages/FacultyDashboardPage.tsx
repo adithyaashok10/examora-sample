@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { BulkExamFailureItem, Exam } from '../types';
+import { BulkExamFailureItem, Exam, User } from '../types';
+import { ACADEMIC_YEARS, SEMESTERS } from '../constants/academics';
 import {
   LayoutDashboard, Plus, ShieldCheck,
   Eye, Edit, CheckCircle2, Trash2, Users,
-  Sparkles, Info, Check, X, AlertTriangle, CheckSquare
+  Sparkles, Info, Check, X, AlertTriangle, CheckSquare, Save
 } from 'lucide-react';
 
 export const FacultyDashboardPage: React.FC = () => {
@@ -16,6 +17,16 @@ export const FacultyDashboardPage: React.FC = () => {
   const [remediatingExamId, setRemediatingExamId] = useState<number | null>(null);
   const [activeFilter, setActiveFilter] = useState<'all' | 'published' | 'draft' | 'needs_remediation'>('all');
   const [showMethodology, setShowMethodology] = useState<boolean>(false);
+  const [showStudentDirectory, setShowStudentDirectory] = useState<boolean>(false);
+  const [studentsDirectory, setStudentsDirectory] = useState<User[]>([]);
+  const [studentCourseFilter, setStudentCourseFilter] = useState<string>('');
+  const [studentYearFilter, setStudentYearFilter] = useState<string>('');
+  const [studentSemFilter, setStudentSemFilter] = useState<string>('');
+  const [editingStudentId, setEditingStudentId] = useState<number | null>(null);
+  const [editCoursesText, setEditCoursesText] = useState<string>('');
+  const [editStudentYear, setEditStudentYear] = useState<string>('');
+  const [editStudentSem, setEditStudentSem] = useState<string>('');
+  const [savingStudentCat, setSavingStudentCat] = useState<boolean>(false);
   const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
   const [selectedExamIds, setSelectedExamIds] = useState<number[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState<'publish' | 'delete' | null>(null);
@@ -38,6 +49,56 @@ export const FacultyDashboardPage: React.FC = () => {
   useEffect(() => {
     fetchExams();
   }, []);
+
+  const loadStudentsDirectory = async () => {
+    if (typeof api.getStudentsDirectory !== 'function') return;
+    try {
+      const list = await api.getStudentsDirectory({
+        course: studentCourseFilter.trim() || undefined,
+        year: studentYearFilter || undefined,
+        semester: studentSemFilter || undefined,
+      });
+      setStudentsDirectory(Array.isArray(list) ? list : []);
+    } catch {
+      // handled
+    }
+  };
+
+  useEffect(() => {
+    if (showStudentDirectory) {
+      loadStudentsDirectory();
+    }
+  }, [showStudentDirectory, studentCourseFilter, studentYearFilter, studentSemFilter]);
+
+  const handleStartEditStudent = (stu: User) => {
+    setEditingStudentId(stu.id);
+    setEditCoursesText((stu.enrolled_courses || []).join(', '));
+    setEditStudentYear(stu.academic_year || '');
+    setEditStudentSem(stu.semester || '');
+  };
+
+  const handleSaveStudentCategorization = async (studentId: number) => {
+    setSavingStudentCat(true);
+    try {
+      const courses = editCoursesText
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean);
+      await api.updateStudentCategorization(studentId, {
+        enrolled_courses: courses,
+        academic_year: editStudentYear || null,
+        semester: editStudentSem || null,
+      });
+      setEditingStudentId(null);
+      await loadStudentsDirectory();
+      setFeedbackNotice('Student course, year & semester categorization updated.');
+      setTimeout(() => setFeedbackNotice(null), 4000);
+    } catch (err: any) {
+      alert(err.message || 'Failed to update student categorization.');
+    } finally {
+      setSavingStudentCat(false);
+    }
+  };
 
   const handlePublish = async (examId: number) => {
     setPublishingId(examId);
@@ -245,6 +306,15 @@ export const FacultyDashboardPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
           <button
+            onClick={() => setShowStudentDirectory(!showStudentDirectory)}
+            className="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300"
+            title="Categorize students by course/subject, year, and semester"
+          >
+            <Users className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <span>Student Categorization</span>
+          </button>
+
+          <button
             onClick={() => setShowMethodology(!showMethodology)}
             className="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300"
             title="Inspect Scoring Weights and WCAG Methodology"
@@ -314,6 +384,181 @@ export const FacultyDashboardPage: React.FC = () => {
           </p>
         </div>
       </div>
+
+      {/* Student Categorization Directory (Course / Year / Semester) */}
+      {showStudentDirectory && (
+        <section
+          aria-labelledby="student-categorization-title"
+          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border-2 border-teal-500 dark:border-teal-400 shadow-lg space-y-4 animate-fadeIn"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3">
+            <div>
+              <h2 id="student-categorization-title" className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <span>Student Course, Year &amp; Semester Categorization</span>
+              </h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Assign courses/subjects, academic year, and semester to students so restricted exams publish only to matching students.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowStudentDirectory(false)}
+              className="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white px-2 py-1 rounded self-start sm:self-auto"
+            >
+              Close &times;
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <input
+              type="text"
+              value={studentCourseFilter}
+              onChange={(e) => setStudentCourseFilter(e.target.value)}
+              placeholder="Filter by course/subject (e.g. Computer Science)"
+              aria-label="Filter students by course"
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
+            />
+            <select
+              value={studentYearFilter}
+              onChange={(e) => setStudentYearFilter(e.target.value)}
+              aria-label="Filter students by year"
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+            >
+              <option value="">All Years / Classes</option>
+              {ACADEMIC_YEARS.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+            <select
+              value={studentSemFilter}
+              onChange={(e) => setStudentSemFilter(e.target.value)}
+              aria-label="Filter students by semester"
+              className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+            >
+              <option value="">All Semesters</option>
+              {SEMESTERS.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+
+          {studentsDirectory.length === 0 ? (
+            <p className="text-xs text-slate-500 italic py-4 text-center">
+              No students match the current course/year/semester filters.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 dark:bg-slate-900/60 text-slate-600 dark:text-slate-300 font-bold uppercase border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                    <th className="px-4 py-2.5">Student</th>
+                    <th className="px-4 py-2.5">Year &amp; Semester</th>
+                    <th className="px-4 py-2.5">Enrolled Courses / Subjects</th>
+                    <th className="px-4 py-2.5 text-right">Manage</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                  {studentsDirectory.map((stu) => {
+                    const isEditing = editingStudentId === stu.id;
+                    return (
+                      <tr key={stu.id}>
+                        <td className="px-4 py-3">
+                          <div className="font-bold text-slate-900 dark:text-white">{stu.full_name}</div>
+                          <div className="text-[11px] text-slate-500 font-mono">{stu.email}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          {isEditing ? (
+                            <div className="flex flex-col sm:flex-row gap-1.5">
+                              <select
+                                value={editStudentYear}
+                                onChange={(e) => setEditStudentYear(e.target.value)}
+                                aria-label={`Academic year for ${stu.full_name}`}
+                                className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                              >
+                                <option value="">No Year</option>
+                                {ACADEMIC_YEARS.map((y) => (
+                                  <option key={y} value={y}>{y}</option>
+                                ))}
+                              </select>
+                              <select
+                                value={editStudentSem}
+                                onChange={(e) => setEditStudentSem(e.target.value)}
+                                aria-label={`Semester for ${stu.full_name}`}
+                                className="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900"
+                              >
+                                <option value="">No Semester</option>
+                                {SEMESTERS.map((s) => (
+                                  <option key={s} value={s}>{s}</option>
+                                ))}
+                              </select>
+                            </div>
+                          ) : (
+                            <span className="font-semibold text-slate-700 dark:text-slate-300">
+                              {stu.academic_year || 'Unassigned'} &bull; {stu.semester || 'Unassigned'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              value={editCoursesText}
+                              onChange={(e) => setEditCoursesText(e.target.value)}
+                              placeholder="Comma-separated courses (e.g. Computer Science, Physics)"
+                              aria-label={`Courses for ${stu.full_name}`}
+                              className="w-full px-2.5 py-1 rounded-lg border border-teal-400 bg-white dark:bg-slate-900"
+                            />
+                          ) : stu.enrolled_courses && stu.enrolled_courses.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {stu.enrolled_courses.map((c) => (
+                                <span key={c} className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800 font-bold">
+                                  {c}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 italic">No courses assigned</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          {isEditing ? (
+                            <div className="inline-flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleSaveStudentCategorization(stu.id)}
+                                disabled={savingStudentCat}
+                                className="px-2.5 py-1 bg-teal-600 text-white rounded-lg font-bold flex items-center gap-1"
+                              >
+                                <Save className="w-3 h-3" /> Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingStudentId(null)}
+                                className="px-2 py-1 bg-slate-200 dark:bg-slate-700 rounded-lg font-bold"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleStartEditStudent(stu)}
+                              className="px-2.5 py-1 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 rounded-lg font-bold text-slate-700 dark:text-slate-200"
+                            >
+                              Categorize
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Scoring Methodology & Non-Certification Legal Disclaimer Panel */}
       {showMethodology && (
@@ -593,6 +838,25 @@ export const FacultyDashboardPage: React.FC = () => {
                     <td className="px-4 py-4">
                       <div className="font-bold text-slate-900 dark:text-white">{exam.title}</div>
                       <div className="text-xs text-slate-600 dark:text-slate-400">{exam.subject} &bull; {exam.questions_count || 0} Questions</div>
+                      {(exam.restrict_by_enrollment || exam.target_course || exam.target_year || exam.target_semester) && (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {(exam.restrict_by_enrollment || exam.target_course) && (
+                            <span className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-[10px] font-bold">
+                              Course: {exam.target_course || exam.subject}
+                            </span>
+                          )}
+                          {exam.target_year && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 text-[10px] font-bold">
+                              {exam.target_year}
+                            </span>
+                          )}
+                          {exam.target_semester && (
+                            <span className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-800 text-[10px] font-bold">
+                              {exam.target_semester}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </td>
 
                     <td className="px-6 py-4">

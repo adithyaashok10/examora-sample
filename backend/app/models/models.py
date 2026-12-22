@@ -76,6 +76,9 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     role = Column(String(50), default=UserRole.STUDENT, nullable=False)  # student, faculty, admin
     is_active = Column(Boolean, default=True, nullable=False)
+    enrolled_courses = Column(JSON, default=list)  # Subjects/courses student is taking
+    academic_year = Column(String(50), nullable=True)  # e.g., "1st Year", "2nd Year"
+    semester = Column(String(50), nullable=True)  # e.g., "Semester 3"
     created_at = Column(DateTime, default=utcnow_naive)
     updated_at = Column(DateTime, default=utcnow_naive, onupdate=utcnow_naive)
 
@@ -133,6 +136,10 @@ class Exam(Base):
     passing_marks = Column(Float, default=40.0, nullable=False)
     pass_grade = Column(String(10), nullable=True)  # Optional letter threshold: A, B, C, D
     max_attempts = Column(Integer, default=1, nullable=False)
+    target_course = Column(String(255), nullable=True)  # Restrict to students enrolled in this course/subject
+    target_year = Column(String(50), nullable=True)  # Restrict to students in this year/class
+    target_semester = Column(String(50), nullable=True)  # Restrict to students in this semester
+    restrict_by_enrollment = Column(Boolean, default=False, nullable=False)
     
     status = Column(String(50), default=ExamStatus.DRAFT, nullable=False)  # draft, validating, validated, published, archived
     start_time = Column(DateTime, nullable=True)

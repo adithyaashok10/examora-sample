@@ -12,6 +12,9 @@ class UserBase(BaseModel):
 class UserCreate(UserBase):
     password: str = Field(..., min_length=6)
     role: str = "student"  # 'student' or 'faculty' (admin cannot self-assign)
+    enrolled_courses: List[str] = []
+    academic_year: Optional[str] = None
+    semester: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -37,9 +40,18 @@ class UserResponse(UserBase):
     id: int
     role: str
     is_active: bool
+    enrolled_courses: Optional[List[str]] = []
+    academic_year: Optional[str] = None
+    semester: Optional[str] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class StudentCategorizationUpdate(BaseModel):
+    enrolled_courses: List[str] = []
+    academic_year: Optional[str] = None
+    semester: Optional[str] = None
 
 
 # --- Accessibility Profile Schemas ---
@@ -163,6 +175,10 @@ class ExamBase(BaseModel):
     passing_marks: float = Field(default=40.0, ge=0.0)
     pass_grade: Optional[str] = None
     max_attempts: int = Field(default=1, ge=1, le=100)
+    target_course: Optional[str] = None
+    target_year: Optional[str] = None
+    target_semester: Optional[str] = None
+    restrict_by_enrollment: bool = False
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
 
@@ -185,6 +201,10 @@ class ExamUpdate(BaseModel):
     passing_marks: Optional[float] = Field(default=None, ge=0.0)
     pass_grade: Optional[str] = None
     max_attempts: Optional[int] = Field(default=None, ge=1, le=100)
+    target_course: Optional[str] = None
+    target_year: Optional[str] = None
+    target_semester: Optional[str] = None
+    restrict_by_enrollment: Optional[bool] = None
     status: Optional[str] = None
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None

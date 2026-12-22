@@ -13,6 +13,7 @@ from backend.app.schemas.schemas import (
 )
 from backend.app.security.deps import get_current_user, require_student, log_audit_action
 from backend.app.api.submissions import compute_grade_and_pass
+from backend.app.api.exams import is_student_eligible_for_exam
 
 router = APIRouter(prefix="/student", tags=["Student"])
 
@@ -70,6 +71,10 @@ def get_available_exams_for_student(
     now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     results = []
     for e in exams:
+        eligible, _ = is_student_eligible_for_exam(current_user, e)
+        if not eligible:
+            continue
+
         item = ExamResponse.model_validate(e)
         item.questions_count = len(e.questions)
 

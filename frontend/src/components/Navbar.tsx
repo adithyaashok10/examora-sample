@@ -1,17 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import {
   ShieldCheck, BookOpen, LayoutDashboard, UserCheck,
-  LogOut, CheckCircle2, Menu, X, Home, Sparkles
+  LogOut, CheckCircle2, Menu, X, Home, Sparkles, Keyboard
 } from 'lucide-react';
 
 import { speechService } from '../accessibility/speechService';
+import { triggerKeyboardShortcutsModal } from './KeyboardShortcutsModal';
 
 export const Navbar: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        window.setTimeout(() => mobileMenuToggleRef.current?.focus(), 0);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
 
   const handleLogout = async () => {
     setMobileMenuOpen(false);
@@ -135,6 +150,19 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop User profile / Auth buttons */}
           <div className="hidden md:flex items-center gap-3">
+            <button
+              type="button"
+              onClick={triggerKeyboardShortcutsModal}
+              aria-label="Keyboard shortcuts guide (Alt+K)"
+              title="Keyboard shortcuts guide (Alt+K)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <Keyboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>Shortcuts</span>
+              <kbd className="hidden lg:inline px-1.5 py-0.5 text-[10px] font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-600">
+                Alt+K
+              </kbd>
+            </button>
             {!isAuthenticated ? (
               <>
                 <Link
@@ -176,6 +204,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Hamburger Menu Toggle Button */}
           <div className="flex md:hidden items-center gap-2">
             <button
+              ref={mobileMenuToggleRef}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-4 focus:ring-teal-400"
               aria-label="Toggle mobile navigation menu"
@@ -194,6 +223,20 @@ export const Navbar: React.FC = () => {
           role="menu"
           aria-label="Mobile Navigation Menu"
         >
+          <button
+            type="button"
+            onClick={() => {
+              closeMobileMenu();
+              triggerKeyboardShortcutsModal();
+            }}
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <span className="flex items-center gap-2">
+              <Keyboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              Keyboard Shortcuts Guide
+            </span>
+            <kbd className="px-1.5 py-0.5 font-mono text-[10px] rounded border border-slate-300 dark:border-slate-600">Alt+K</kbd>
+          </button>
           {!isAuthenticated ? (
             <div className="space-y-2">
               <Link

@@ -114,6 +114,16 @@ export const StudentDashboardPage: React.FC = () => {
               Text-to-Speech ON
             </span>
           )}
+          {user?.academic_year && (
+            <span className="px-2.5 py-0.5 bg-indigo-500/25 text-indigo-100 rounded-lg border border-indigo-400/30 font-semibold">
+              {user.academic_year}{user.semester ? ` • ${user.semester}` : ''}
+            </span>
+          )}
+          {user?.enrolled_courses && user.enrolled_courses.length > 0 && (
+            <span className="px-2.5 py-0.5 bg-emerald-500/25 text-emerald-100 rounded-lg border border-emerald-400/30 font-semibold">
+              Courses: {user.enrolled_courses.join(', ')}
+            </span>
+          )}
         </div>
       </div>
 

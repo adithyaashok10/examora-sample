@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useAccessibility } from '../contexts/AccessibilityContext';
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Plus, X } from 'lucide-react';
+import { ACADEMIC_YEARS, SEMESTERS, SUGGESTED_COURSES } from '../constants/academics';
 
 export const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -10,6 +11,10 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'student' | 'faculty'>('student');
+  const [academicYear, setAcademicYear] = useState('');
+  const [semester, setSemester] = useState('');
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
+  const [customCourse, setCustomCourse] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,13 +34,42 @@ export const RegisterPage: React.FC = () => {
     }
   }, [isAuthenticated, user, isLoading, navigate]);
 
+  const toggleSuggestedCourse = (course: string) => {
+    setEnrolledCourses((prev) =>
+      prev.some((c) => c.toLowerCase() === course.toLowerCase())
+        ? prev.filter((c) => c.toLowerCase() !== course.toLowerCase())
+        : [...prev, course]
+    );
+  };
+
+  const handleAddCustomCourse = () => {
+    const trimmed = customCourse.trim();
+    if (!trimmed) return;
+    if (!enrolledCourses.some((c) => c.toLowerCase() === trimmed.toLowerCase())) {
+      setEnrolledCourses((prev) => [...prev, trimmed]);
+    }
+    setCustomCourse('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
     try {
-      await register(email, fullName, password, role);
+      await register(
+        email,
+        fullName,
+        password,
+        role,
+        role === 'student'
+          ? {
+              enrolled_courses: enrolledCourses,
+              academic_year: academicYear || undefined,
+              semester: semester || undefined,
+            }
+          : undefined
+      );
       navigate('/login?registered=true');
     } catch (err: any) {
       const msg = err.message || 'Registration failed.';
@@ -184,6 +218,122 @@ export const RegisterPage: React.FC = () => {
               </button>
             </div>
           </div>
+
+          {role === 'student' && (
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3">
+              <span className="block text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                Academic Categorization (Course, Year &amp; Semester)
+              </span>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="reg-year-select" className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Year / Class
+                  </label>
+                  <select
+                    id="reg-year-select"
+                    value={academicYear}
+                    onChange={(e) => setAcademicYear(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white"
+                  >
+                    <option value="">Select Year</option>
+                    {ACADEMIC_YEARS.map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="reg-sem-select" className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                    Semester
+                  </label>
+                  <select
+                    id="reg-sem-select"
+                    value={semester}
+                    onChange={(e) => setSemester(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-900 dark:text-white"
+                  >
+                    <option value="">Select Semester</option>
+                    {SEMESTERS.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                  Courses / Subjects Taken
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTED_COURSES.map((course) => {
+                    const active = enrolledCourses.some((c) => c.toLowerCase() === course.toLowerCase());
+                    return (
+                      <button
+                        key={course}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleSuggestedCourse(course)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                          active
+                            ? 'bg-teal-600 text-white border-teal-600'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                        }`}
+                      >
+                        {course}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={customCourse}
+                    onChange={(e) => setCustomCourse(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddCustomCourse();
+                      }
+                    }}
+                    placeholder="Add custom course/code (e.g. CST401)"
+                    aria-label="Add custom course or subject"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddCustomCourse}
+                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold flex items-center gap-1"
+                  >
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Add</span>
+                  </button>
+                </div>
+
+                {enrolledCourses.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {enrolledCourses.map((c) => (
+                      <span
+                        key={c}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-100 dark:bg-teal-950 text-teal-900 dark:text-teal-200 rounded-md text-[11px] font-bold"
+                      >
+                        {c}
+                        <button
+                          type="button"
+                          onClick={() => toggleSuggestedCourse(c)}
+                          aria-label={`Remove ${c}`}
+                          className="hover:text-rose-600"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <button
             id="btn-register-submit"

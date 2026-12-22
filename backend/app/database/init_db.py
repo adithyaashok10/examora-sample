@@ -31,10 +31,24 @@ def ensure_sqlite_schema():
             if e_cols:
                 for col, col_type in [
                     ('pass_grade', 'VARCHAR(10)'),
-                    ('max_attempts', 'INTEGER DEFAULT 1 NOT NULL')
+                    ('max_attempts', 'INTEGER DEFAULT 1 NOT NULL'),
+                    ('target_course', 'VARCHAR(255)'),
+                    ('target_year', 'VARCHAR(50)'),
+                    ('target_semester', 'VARCHAR(50)'),
+                    ('restrict_by_enrollment', 'BOOLEAN DEFAULT 0 NOT NULL')
                 ]:
                     if col not in e_cols:
                         conn.execute(text(f'ALTER TABLE exams ADD COLUMN {col} {col_type}'))
+
+            u_cols = [r[1] for r in conn.execute(text('PRAGMA table_info(users)')).fetchall()]
+            if u_cols:
+                for col, col_type in [
+                    ('enrolled_courses', "JSON DEFAULT '[]'"),
+                    ('academic_year', 'VARCHAR(50)'),
+                    ('semester', 'VARCHAR(50)')
+                ]:
+                    if col not in u_cols:
+                        conn.execute(text(f'ALTER TABLE users ADD COLUMN {col} {col_type}'))
             conn.commit()
     except Exception:
         pass
@@ -81,7 +95,10 @@ def init_db(db: Session):
             full_name="Aarav Sharma",
             hashed_password=get_password_hash("Student@123456"),
             role=UserRole.STUDENT,
-            is_active=True
+            is_active=True,
+            enrolled_courses=["Computer Science", "Physics"],
+            academic_year="2nd Year",
+            semester="Semester 3"
         )
         db.add(blind_student)
         db.commit()
@@ -101,6 +118,11 @@ def init_db(db: Session):
         )
         db.add(profile_blind)
         db.commit()
+    elif not blind_student.enrolled_courses:
+        blind_student.enrolled_courses = ["Computer Science", "Physics"]
+        blind_student.academic_year = blind_student.academic_year or "2nd Year"
+        blind_student.semester = blind_student.semester or "Semester 3"
+        db.commit()
 
     # 4. Low-vision student
     lowvision_student = db.query(User).filter(User.email == "lowvision.student@examora.edu").first()
@@ -110,7 +132,10 @@ def init_db(db: Session):
             full_name="Elena Rostova",
             hashed_password=get_password_hash("Student@123456"),
             role=UserRole.STUDENT,
-            is_active=True
+            is_active=True,
+            enrolled_courses=["Computer Science", "Physics"],
+            academic_year="2nd Year",
+            semester="Semester 3"
         )
         db.add(lowvision_student)
         db.commit()
@@ -132,6 +157,11 @@ def init_db(db: Session):
         )
         db.add(profile_lowvision)
         db.commit()
+    elif not lowvision_student.enrolled_courses:
+        lowvision_student.enrolled_courses = ["Computer Science", "Physics"]
+        lowvision_student.academic_year = lowvision_student.academic_year or "2nd Year"
+        lowvision_student.semester = lowvision_student.semester or "Semester 3"
+        db.commit()
 
     # 5. Color-blind student
     colorblind_student = db.query(User).filter(User.email == "colorblind.student@examora.edu").first()
@@ -141,7 +171,10 @@ def init_db(db: Session):
             full_name="David Chen",
             hashed_password=get_password_hash("Student@123456"),
             role=UserRole.STUDENT,
-            is_active=True
+            is_active=True,
+            enrolled_courses=["Computer Science", "Physics"],
+            academic_year="2nd Year",
+            semester="Semester 3"
         )
         db.add(colorblind_student)
         db.commit()
@@ -156,6 +189,11 @@ def init_db(db: Session):
             timer_announcement=True
         )
         db.add(profile_colorblind)
+        db.commit()
+    elif not colorblind_student.enrolled_courses:
+        colorblind_student.enrolled_courses = ["Computer Science", "Physics"]
+        colorblind_student.academic_year = colorblind_student.academic_year or "2nd Year"
+        colorblind_student.semester = colorblind_student.semester or "Semester 3"
         db.commit()
 
     # 6. Sample Examination: CS301 (Accessible Computer Science)

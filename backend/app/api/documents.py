@@ -148,7 +148,7 @@ def get_extracted_content(
             images=q.get("images", []),
             image_url=q.get("image_url") or (q.get("images", [{}])[0].get("image_url") if q.get("images") else None),
             image_alt_text=q.get("image_alt_text") or (q.get("images", [{}])[0].get("alt_text") if q.get("images") else None),
-            diagram_description=q.get("diagram_description"),
+            diagram_description=q.get("diagram_description") or (q.get("images", [{}])[0].get("diagram_description") if q.get("images") else None),
             is_verified=bool(q.get("is_verified", False)),
             part=q.get("part"),
             module=q.get("module"),
@@ -358,7 +358,7 @@ def apply_extracted_content_to_exam(
             first_img = imgs[0] if imgs else {}
             img_url = q_data.get("image_url") or first_img.get("image_url")
             img_alt = q_data.get("image_alt_text") or first_img.get("alt_text")
-            diag_desc = q_data.get("diagram_description") or (first_img.get("alt_text") if first_img.get("image_type") == "diagram" else None)
+            diag_desc = q_data.get("diagram_description") or first_img.get("diagram_description") or (first_img.get("alt_text") if first_img.get("image_type") == "diagram" else None)
 
             # Ensure subquestion breakdown is fully preserved in question text for examinees
             q_text = q_data.get("question_text", "Extracted question")

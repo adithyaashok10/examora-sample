@@ -33,12 +33,24 @@ def register_user(user_in: UserCreate, db: Session = Depends(get_db)):
             detail="An account with this email address already exists."
         )
 
+    cleaned_courses = []
+    if user_in.role == UserRole.STUDENT and user_in.enrolled_courses:
+        seen_c = set()
+        for c in user_in.enrolled_courses:
+            cs = (c or "").strip()
+            if cs and cs.lower() not in seen_c:
+                seen_c.add(cs.lower())
+                cleaned_courses.append(cs)
+
     new_user = User(
         email=user_in.email,
         full_name=user_in.full_name,
         hashed_password=get_password_hash(user_in.password),
         role=user_in.role,
-        is_active=True
+        is_active=True,
+        enrolled_courses=cleaned_courses,
+        academic_year=(user_in.academic_year or "").strip() or None if user_in.role == UserRole.STUDENT else None,
+        semester=(user_in.semester or "").strip() or None if user_in.role == UserRole.STUDENT else None,
     )
     db.add(new_user)
     db.commit()

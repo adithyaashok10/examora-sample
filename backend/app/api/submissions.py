@@ -15,6 +15,7 @@ from backend.app.schemas.schemas import (
     FacultySubmissionSummary, ExamSubmissionsOverview, GradeSubmissionRequest
 )
 from backend.app.security.deps import get_current_user, require_student, require_faculty, log_audit_action
+from backend.app.api.exams import is_student_eligible_for_exam
 
 router = APIRouter(tags=["Student Examination Submissions"])
 
@@ -120,6 +121,13 @@ def start_exam(
         raise HTTPException(status_code=404, detail="Exam not found")
     if exam.status != ExamStatus.PUBLISHED:
         raise HTTPException(status_code=400, detail="Examination is not currently published for attempts.")
+
+    eligible, ineligible_reason = is_student_eligible_for_exam(current_user, exam)
+    if not eligible:
+        raise HTTPException(
+            status_code=403,
+            detail=ineligible_reason or "You are not enrolled in the target course, year, or semester for this examination."
+        )
 
     now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
 

@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { Exam } from '../types';
 import { useAccessibility } from '../contexts/AccessibilityContext';
+import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
+import { useAuth } from '../contexts/AuthContext';
 import {
   BookOpen, Clock, Award, ArrowRight, ShieldCheck, AlertCircle,
   Info, CheckCircle, Flag, Sliders, X, CheckSquare, Sparkles, HelpCircle
@@ -17,8 +19,11 @@ export const StudentExamsPage: React.FC = () => {
   // Instructions modal state
   const [selectedExamForInstructions, setSelectedExamForInstructions] = useState<Exam | null>(null);
   const [hasAcknowledgedInstructions, setHasAcknowledgedInstructions] = useState<boolean>(false);
+  const instructionsDialogRef = useRef<HTMLDivElement>(null);
+  const instructionsCloseBtnRef = useRef<HTMLButtonElement>(null);
 
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { category, theme, fontSize, announce } = useAccessibility();
 
   useEffect(() => {
@@ -41,11 +46,18 @@ export const StudentExamsPage: React.FC = () => {
     announce(`Examination instructions modal opened for ${exam.title}. Press Escape to close.`, 'polite');
   };
 
-  const closeInstructionsModal = () => {
+  const closeInstructionsModal = useCallback(() => {
     setSelectedExamForInstructions(null);
     setHasAcknowledgedInstructions(false);
     announce('Examination instructions modal closed.', 'polite');
-  };
+  }, [announce]);
+
+  useDialogFocusTrap(
+    Boolean(selectedExamForInstructions),
+    instructionsDialogRef,
+    closeInstructionsModal,
+    instructionsCloseBtnRef
+  );
 
   const handleStartExam = async (examId: number) => {
     setStartingId(examId);
@@ -59,17 +71,6 @@ export const StudentExamsPage: React.FC = () => {
       setStartingId(null);
     }
   };
-
-  // Keyboard escape handler for instructions modal
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && selectedExamForInstructions) {
-        closeInstructionsModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedExamForInstructions]);
 
   if (loading) {
     return (
@@ -88,8 +89,22 @@ export const StudentExamsPage: React.FC = () => {
           Available Examinations
         </h1>
         <p className="mt-2 text-slate-600 dark:text-slate-300 text-sm">
-          Active university examinations ready for student attempts. Your personalized accessibility profile from PostgreSQL is automatically applied.
+          Active university examinations published for your enrolled courses, academic year, and semester. Your personalized accessibility profile is automatically applied.
         </p>
+        {(user?.academic_year || user?.semester || (user?.enrolled_courses && user.enrolled_courses.length > 0)) && (
+          <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            {user?.academic_year && (
+              <span className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 font-bold">
+                {user.academic_year}{user.semester ? ` • ${user.semester}` : ''}
+              </span>
+            )}
+            {user?.enrolled_courses?.map((c) => (
+              <span key={c} className="px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800 font-bold">
+                Course: {c}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {error && (
@@ -204,6 +219,8 @@ export const StudentExamsPage: React.FC = () => {
       {/* Examination Instructions Modal */}
       {selectedExamForInstructions && (
         <div
+          ref={instructionsDialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="exam-instructions-title"
@@ -221,8 +238,9 @@ export const StudentExamsPage: React.FC = () => {
                 </h2>
               </div>
               <button
+                ref={instructionsCloseBtnRef}
                 onClick={closeInstructionsModal}
-                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white focus:ring-2 focus:ring-teal-500"
                 aria-label="Close instructions modal"
               >
                 <X className="w-5 h-5" />
@@ -304,12 +322,40 @@ export const StudentExamsPage: React.FC = () => {
                   <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Previous Question</span>
                 </div>
                 <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + A</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Jump to Answer</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">1–9 / A–D</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Select MCQ Option</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + L</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Listen Aloud</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
                   <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + S</kbd>
                   <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Instant Auto-Save</span>
                 </div>
                 <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
                   <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + F</kbd>
                   <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Flag for Review</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + M</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Questions Map</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + Enter</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Review &amp; Submit</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Alt + K</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Full Shortcuts Guide</span>
+                </div>
+                <div className="p-2.5 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center col-span-2">
+                  <kbd className="px-2 py-1 bg-white dark:bg-slate-900 border rounded font-mono font-bold shadow-xs">Esc then Tab</kbd>
+                  <span className="block mt-1 text-slate-600 dark:text-slate-400 text-[11px]">Exit Code Editor safely</span>
                 </div>
               </div>
             </div>

@@ -7,6 +7,7 @@ import { Footer } from './components/Footer';
 import { SkipLink } from './components/SkipLink';
 import { ReadingRuler } from './components/ReadingRuler';
 import { AccessibilityToolbar } from './components/AccessibilityToolbar';
+import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { SpeechController } from './accessibility/SpeechController';
 
@@ -45,7 +46,7 @@ export const App: React.FC = () => {
             <Navbar />
 
             {/* Application Main Content */}
-            <main className="flex-1" id="main-content" role="main">
+            <main className="flex-1 focus:outline-none" id="main-content" role="main" tabIndex={-1}>
               <Routes>
                 {/* Public Routes */}
                 <Route path="/" element={<LandingPage />} />
@@ -86,6 +87,7 @@ export const App: React.FC = () => {
 
             {/* Persistent Accessibility Floating Toolbar */}
             <AccessibilityToolbar />
+            <KeyboardShortcutsModal />
 
             {/* Global Accessible Footer */}
             <Footer />

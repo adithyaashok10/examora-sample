@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import { Exam, Question, QuestionType } from '../types';
+import { Exam, Question, QuestionType, User } from '../types';
 import { MathRenderer } from '../components/MathRenderer';
+import { ACADEMIC_YEARS, SEMESTERS } from '../constants/academics';
+import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
 import {
-  FileText, Upload, Plus, Trash2, Save, ArrowRight,
-  ShieldCheck, HelpCircle, AlertCircle, CheckCircle2, Eye,
-  RefreshCw, Check, X, Image as ImageIcon, ExternalLink, ZoomIn, Layers, FileCheck, Minus, Columns, BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Sparkles
+  FileText, Upload, Plus, Trash2, Save, Users,
+  ShieldCheck, AlertCircle, CheckCircle2, Eye,
+  RefreshCw, Check, X, Image as ImageIcon, Layers, FileCheck, Minus, Columns, BookOpen, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Sparkles
 } from 'lucide-react';
 
 export const FacultyExamEditorPage: React.FC = () => {
@@ -22,6 +24,11 @@ export const FacultyExamEditorPage: React.FC = () => {
   const [passingMarks, setPassingMarks] = useState(40);
   const [passGrade, setPassGrade] = useState<'A' | 'B' | 'C' | 'D'>('C');
   const [maxAttempts, setMaxAttempts] = useState(1);
+  const [restrictByEnrollment, setRestrictByEnrollment] = useState(true);
+  const [targetCourse, setTargetCourse] = useState('');
+  const [targetYear, setTargetYear] = useState('');
+  const [targetSemester, setTargetSemester] = useState('');
+  const [eligibleStudents, setEligibleStudents] = useState<User[]>([]);
   const [questions, setQuestions] = useState<Question[]>([]);
 
   // Document upload & extraction state
@@ -31,9 +38,15 @@ export const FacultyExamEditorPage: React.FC = () => {
   const [extractedInfo, setExtractedInfo] = useState<any>(null);
   const [applyingImport, setApplyingImport] = useState(false);
   const [reprocessing, setReprocessing] = useState(false);
+  const [savingDraftEdits, setSavingDraftEdits] = useState(false);
+  const [regeneratingImgIdx, setRegeneratingImgIdx] = useState<number | null>(null);
 
   // Page Preview Modal state
   const [previewModal, setPreviewModal] = useState<{ pageNum: number; url: string } | null>(null);
+  const previewDialogRef = useRef<HTMLDivElement>(null);
+  const previewCloseBtnRef = useRef<HTMLButtonElement>(null);
+  const closePreviewModal = useCallback(() => setPreviewModal(null), []);
+  useDialogFocusTrap(Boolean(previewModal), previewDialogRef, closePreviewModal, previewCloseBtnRef);
   const [selectedPreviewPage, setSelectedPreviewPage] = useState<number>(1);
   const [splitView, setSplitView] = useState<boolean>(true);
   const [zoomLevel, setZoomLevel] = useState<number>(100);
@@ -71,12 +84,28 @@ export const FacultyExamEditorPage: React.FC = () => {
           setPassMode('marks');
         }
         setMaxAttempts(exam.max_attempts ?? 1);
+        setRestrictByEnrollment(Boolean(exam.restrict_by_enrollment));
+        setTargetCourse(exam.target_course || '');
+        setTargetYear(exam.target_year || '');
+        setTargetSemester(exam.target_semester || '');
       });
       api.getExamQuestions(parseInt(examId)).then((qs) => {
         setQuestions(qs);
       });
     }
   }, [examId]);
+
+  useEffect(() => {
+    if (typeof api.getStudentsDirectory !== 'function') return;
+    const courseFilter = restrictByEnrollment ? (targetCourse.trim() || subject.trim()) : targetCourse.trim();
+    api.getStudentsDirectory({
+      course: courseFilter || undefined,
+      year: targetYear || undefined,
+      semester: targetSemester || undefined,
+    })
+      .then((list) => setEligibleStudents(Array.isArray(list) ? list : []))
+      .catch(() => setEligibleStudents([]));
+  }, [restrictByEnrollment, targetCourse, subject, targetYear, targetSemester]);
 
   const handleSaveExamDetails = async () => {
     const gradeMinPct: Record<'A' | 'B' | 'C' | 'D', number> = { A: 80, B: 60, C: 50, D: 40 };
@@ -95,6 +124,10 @@ export const FacultyExamEditorPage: React.FC = () => {
       passing_marks: effectivePassingMarks,
       pass_grade: passMode === 'grade' ? passGrade : null,
       max_attempts: safeMaxAttempts,
+      target_course: targetCourse.trim() || (restrictByEnrollment ? subject.trim() || null : null),
+      target_year: targetYear || null,
+      target_semester: targetSemester || null,
+      restrict_by_enrollment: restrictByEnrollment,
     };
 
     setLoading(true);
@@ -150,9 +183,78 @@ export const FacultyExamEditorPage: React.FC = () => {
     setExtractedInfo((prev: any) => {
       if (!prev) return prev;
       const newQs = [...prev.questions];
-      newQs[idx] = { ...newQs[idx], [field]: value };
+      const updated = { ...newQs[idx], [field]: value };
+      if ((field === 'image_alt_text' || field === 'diagram_description') && Array.isArray(updated.images) && updated.images.length > 0) {
+        const imgs = [...updated.images];
+        imgs[0] = {
+          ...imgs[0],
+          ...(field === 'image_alt_text' ? { alt_text: value } : { diagram_description: value }),
+        };
+        updated.images = imgs;
+      }
+      newQs[idx] = updated;
       return { ...prev, questions: newQs };
     });
+  };
+
+  const handleSaveExtractedEdits = async () => {
+    if (!uploadedDocId || !extractedInfo?.questions) return;
+    setSavingDraftEdits(true);
+    try {
+      const updated = await api.updateExtractedContent(uploadedDocId, extractedInfo.questions);
+      setExtractedInfo(updated);
+    } catch (err: any) {
+      alert(err.message || 'Failed to save extraction edits.');
+    } finally {
+      setSavingDraftEdits(false);
+    }
+  };
+
+  const handleRegenerateImageDescription = async (idx: number) => {
+    const q = extractedInfo?.questions?.[idx];
+    if (!q) return;
+    const imgUrl = q.image_url || q.images?.[0]?.image_url;
+    setRegeneratingImgIdx(idx);
+    try {
+      const res = await api.generateImageDescription(imgUrl, q.question_text);
+      setExtractedInfo((prev: any) => {
+        if (!prev) return prev;
+        const newQs = [...prev.questions];
+        const target = { ...newQs[idx] };
+        target.image_alt_text = res.suggested_alt_text;
+        if (res.suggested_diagram_description) {
+          target.diagram_description = res.suggested_diagram_description;
+        }
+        if (Array.isArray(target.images) && target.images.length > 0) {
+          const imgs = [...target.images];
+          imgs[0] = {
+            ...imgs[0],
+            alt_text: res.suggested_alt_text,
+            diagram_description: res.suggested_diagram_description || imgs[0].diagram_description,
+            color_summary: res.color_summary || imgs[0].color_summary,
+            detected_colors: res.detected_colors || imgs[0].detected_colors,
+            color_details: res.color_details || imgs[0].color_details,
+          };
+          target.images = imgs;
+        }
+        newQs[idx] = target;
+        return { ...prev, questions: newQs };
+      });
+    } catch (err: any) {
+      alert(err.message || 'Failed to regenerate image and color description.');
+    } finally {
+      setRegeneratingImgIdx(null);
+    }
+  };
+
+  const handleAppendColorInfoToAlt = (idx: number) => {
+    const q = extractedInfo?.questions?.[idx];
+    const colorSummary = q?.images?.[0]?.color_summary;
+    if (!q || !colorSummary) return;
+    const currentAlt = (q.image_alt_text || '').trim();
+    if (currentAlt.toLowerCase().includes(colorSummary.toLowerCase())) return;
+    const nextAlt = currentAlt ? `${currentAlt} ${colorSummary}` : colorSummary;
+    handleUpdateExtractedQuestion(idx, 'image_alt_text', nextAlt);
   };
 
   const handleToggleVerify = (idx: number) => {
@@ -537,6 +639,95 @@ export const FacultyExamEditorPage: React.FC = () => {
             </p>
           </div>
 
+          <div className="md:col-span-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+                  <Users className="w-4 h-4" aria-hidden="true" />
+                  <span>Target Student Audience (Course, Year &amp; Semester Restriction)</span>
+                </h3>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                  Only students enrolled in the matching course/subject, academic year, and semester will receive this published exam.
+                </p>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={restrictByEnrollment}
+                  onChange={(e) => setRestrictByEnrollment(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-2 focus:ring-teal-500"
+                />
+                <span>Restrict to Course/Subject Students Only</span>
+              </label>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="exam-target-course" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Target Course / Subject
+                </label>
+                <input
+                  id="exam-target-course"
+                  type="text"
+                  value={targetCourse}
+                  onChange={(e) => setTargetCourse(e.target.value)}
+                  placeholder={subject ? `Defaults to: ${subject}` : 'e.g. Computer Science'}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="exam-target-year" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Target Year / Class
+                </label>
+                <select
+                  id="exam-target-year"
+                  value={targetYear}
+                  onChange={(e) => setTargetYear(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                >
+                  <option value="">All Years / Classes</option>
+                  {ACADEMIC_YEARS.map((y) => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="exam-target-semester" className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Target Semester
+                </label>
+                <select
+                  id="exam-target-semester"
+                  value={targetSemester}
+                  onChange={(e) => setTargetSemester(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                >
+                  <option value="">All Semesters</option>
+                  {SEMESTERS.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 flex flex-wrap items-center gap-2">
+              <strong className="text-teal-700 dark:text-teal-300">
+                Matching Students ({eligibleStudents.length}):
+              </strong>
+              {eligibleStudents.length > 0 ? (
+                <span>
+                  {eligibleStudents.slice(0, 5).map((s) => s.full_name).join(', ')}
+                  {eligibleStudents.length > 5 ? ` +${eligibleStudents.length - 5} more` : ''}
+                </span>
+              ) : (
+                <span className="italic text-slate-500">
+                  No currently categorized students match these criteria yet. Categorize students from the Faculty or Admin dashboard.
+                </span>
+              )}
+            </div>
+          </div>
+
           <div className="md:col-span-2">
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
               Description / Instructions
@@ -657,6 +848,16 @@ export const FacultyExamEditorPage: React.FC = () => {
                     >
                       <Columns className="w-3.5 h-3.5" />
                       <span>{splitView ? 'Dual Panel Active' : 'Enable Split View'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleSaveExtractedEdits}
+                      disabled={savingDraftEdits}
+                      className="px-3.5 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+                      title="Save your edited descriptions and verification status before importing"
+                    >
+                      <Save className="w-3.5 h-3.5 text-teal-600" />
+                      <span>{savingDraftEdits ? 'Saving...' : 'Save Draft Edits'}</span>
                     </button>
                     <button
                       onClick={handleVerifyAll}
@@ -1232,58 +1433,146 @@ export const FacultyExamEditorPage: React.FC = () => {
                           </div>
                         )}
 
-                        {/* Associated Extracted Diagrams & Images */}
-                        {((eq.images && eq.images.length > 0) || eq.image_url) && (
-                          <div className="p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1.5">
-                              <ImageIcon className="w-3.5 h-3.5" />
-                              <span>Associated Visual Content & WCAG Alt-Text</span>
-                            </span>
+                        {/* Associated Extracted Diagrams & Images with Color-Blind & Blind/Low-Vision Descriptions */}
+                        {((eq.images && eq.images.length > 0) || eq.image_url) && (() => {
+                          const primaryImg = eq.images?.[0] || {};
+                          const colorSummary = primaryImg.color_summary || '';
+                          const colorDetails: Array<{ color: string; percentage: number; hex: string }> = primaryImg.color_details || [];
+                          const ocrLabels = primaryImg.ocr_text || '';
+                          const altValue = eq.image_alt_text ?? primaryImg.alt_text ?? '';
+                          const diagValue = eq.diagram_description ?? primaryImg.diagram_description ?? '';
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
-                              {/* Thumbnail preview */}
-                              <div className="bg-slate-100 dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col items-center">
-                                <img
-                                  src={eq.image_url || eq.images?.[0]?.image_url}
-                                  alt={eq.image_alt_text || 'Extracted diagram'}
-                                  className="max-h-36 object-contain rounded-lg shadow-sm"
-                                />
-                                <span className="text-[10px] font-bold text-slate-500 mt-1 uppercase">
-                                  {eq.images?.[0]?.image_type || 'Diagram'} (Page {eq.page_number || 1})
+                          return (
+                            <div className="p-4 bg-white dark:bg-slate-800/80 rounded-xl border-2 border-indigo-200 dark:border-indigo-900 space-y-3">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                  <ImageIcon className="w-3.5 h-3.5" />
+                                  <span>Extracted Image Description &amp; Color Verification (Blind, Low-Vision &amp; Color-Blind Access)</span>
                                 </span>
+                                <div className="flex items-center gap-2">
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    isVerified
+                                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+                                      : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                                  }`}>
+                                    {isVerified ? 'Description Verified' : 'Draft — Verify / Edit'}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRegenerateImageDescription(idx)}
+                                    disabled={regeneratingImgIdx === idx}
+                                    className="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-lg text-[10px] font-bold flex items-center gap-1 disabled:opacity-50"
+                                    title="Re-analyze image colors, OCR labels, and description"
+                                  >
+                                    <RefreshCw className={`w-3 h-3 ${regeneratingImgIdx === idx ? 'animate-spin' : ''}`} />
+                                    <span>{regeneratingImgIdx === idx ? 'Analyzing...' : 'Regenerate Description'}</span>
+                                  </button>
+                                </div>
                               </div>
 
-                              {/* Alt-text and diagram description inputs */}
-                              <div className="md:col-span-2 space-y-2">
-                                <div>
-                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-0.5">
-                                    Image Alt-Text (WCAG 1.1.1 Semantic Description):
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={eq.image_alt_text || eq.images?.[0]?.alt_text || ''}
-                                    onChange={(e) => handleUpdateExtractedQuestion(idx, 'image_alt_text', e.target.value)}
-                                    placeholder="Concise objective visual summary for screen readers..."
-                                    className="w-full px-3 py-1.5 rounded-lg border border-teal-300 dark:border-teal-700 bg-white dark:bg-slate-900 text-xs"
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+                                {/* Thumbnail preview + Detected Color Chips */}
+                                <div className="bg-slate-100 dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col items-center space-y-2">
+                                  <img
+                                    src={eq.image_url || primaryImg.image_url}
+                                    alt={altValue || 'Extracted diagram'}
+                                    className="max-h-40 object-contain rounded-lg shadow-sm"
                                   />
+                                  <span className="text-[10px] font-bold text-slate-500 uppercase">
+                                    {primaryImg.image_type || 'Diagram'} (Page {eq.page_number || 1})
+                                  </span>
+                                  {ocrLabels && (
+                                    <div className="w-full p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-300">
+                                      <strong className="block text-[9px] uppercase text-slate-400">Image Labels (OCR):</strong>
+                                      <span className="line-clamp-3">{ocrLabels}</span>
+                                    </div>
+                                  )}
                                 </div>
 
-                                <div>
-                                  <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-0.5">
-                                    Topological / Structural Breakdown (Draft):
-                                  </label>
-                                  <textarea
-                                    rows={2}
-                                    value={eq.diagram_description || ''}
-                                    onChange={(e) => handleUpdateExtractedQuestion(idx, 'diagram_description', e.target.value)}
-                                    placeholder="Step-by-step structural topological nodes, connections, or axis measurements..."
-                                    className="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs"
-                                  />
+                                {/* Color Info + Editable Alt-text and Visual Description */}
+                                <div className="md:col-span-2 space-y-2.5">
+                                  {/* Detected Colors Box for Color-Blind Verification */}
+                                  <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-1.5">
+                                    <div className="flex flex-wrap items-center justify-between gap-1">
+                                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-200">
+                                        Detected Image Colors (Color-Blind Recognition)
+                                      </span>
+                                      {colorSummary && !altValue.toLowerCase().includes(colorSummary.toLowerCase()) && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleAppendColorInfoToAlt(idx)}
+                                          className="text-[10px] font-bold text-teal-700 dark:text-teal-300 underline hover:no-underline"
+                                        >
+                                          + Include colors in description
+                                        </button>
+                                      )}
+                                    </div>
+                                    {colorDetails.length > 0 ? (
+                                      <div className="flex flex-wrap gap-1.5">
+                                        {colorDetails.map((c, cIdx) => (
+                                          <span
+                                            key={cIdx}
+                                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-[11px] font-bold text-slate-800 dark:text-slate-200"
+                                          >
+                                            <span
+                                              className="w-3 h-3 rounded-full border border-slate-400 shrink-0"
+                                              style={{ backgroundColor: c.hex }}
+                                              aria-hidden="true"
+                                            />
+                                            <span>{c.color} ({Math.round(c.percentage)}%)</span>
+                                          </span>
+                                        ))}
+                                      </div>
+                                    ) : (
+                                      <p className="text-[11px] text-amber-900 dark:text-amber-200">
+                                        {colorSummary || 'Click "Regenerate Description" or specify colors manually in the fields below.'}
+                                      </p>
+                                    )}
+                                    {colorSummary && (
+                                      <p className="text-[11px] text-amber-950 dark:text-amber-100 font-medium">
+                                        {colorSummary}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <div>
+                                    <label
+                                      htmlFor={`extracted-alt-${idx}`}
+                                      className="block text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-0.5"
+                                    >
+                                      Image Description for Blind &amp; Low-Vision Students (Includes Colors):
+                                    </label>
+                                    <textarea
+                                      id={`extracted-alt-${idx}`}
+                                      rows={2}
+                                      value={altValue}
+                                      onChange={(e) => handleUpdateExtractedQuestion(idx, 'image_alt_text', e.target.value)}
+                                      placeholder="Describe what the image shows, visible labels, and all colors used..."
+                                      className="w-full px-3 py-1.5 rounded-lg border border-teal-300 dark:border-teal-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100"
+                                    />
+                                  </div>
+
+                                  <div>
+                                    <label
+                                      htmlFor={`extracted-diag-desc-${idx}`}
+                                      className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-0.5"
+                                    >
+                                      Detailed Visual &amp; Color-Mapping Breakdown (Verify or Edit Errors):
+                                    </label>
+                                    <textarea
+                                      id={`extracted-diag-desc-${idx}`}
+                                      rows={3}
+                                      value={diagValue}
+                                      onChange={(e) => handleUpdateExtractedQuestion(idx, 'diagram_description', e.target.value)}
+                                      placeholder="Step-by-step layout, labels, axis values, and color-to-element mapping for color-blind students..."
+                                      className="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100"
+                                    />
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        )}
+                          );
+                        })()}
 
                         {/* Associated Tabular Matrix / Dataset Table */}
                         {(eq.table_data || (eq.tables && eq.tables.length > 0)) && (() => {
@@ -1351,17 +1640,27 @@ export const FacultyExamEditorPage: React.FC = () => {
 
       {/* Original PDF Page Preview Modal */}
       {previewModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          ref={previewDialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pdf-preview-modal-title"
+          className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-teal-600" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h3 id="pdf-preview-modal-title" className="text-sm font-bold text-slate-900 dark:text-white">
                   Original Document Preview &mdash; Page {previewModal.pageNum}
                 </h3>
               </div>
               <button
-                onClick={() => setPreviewModal(null)}
+                ref={previewCloseBtnRef}
+                type="button"
+                aria-label="Close document preview modal"
+                onClick={closePreviewModal}
                 className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-lg"
               >
                 <X className="w-5 h-5" />

@@ -1,5 +1,6 @@
 import os
 import re
+import base64
 import logging
 from typing import Dict, Any, Optional, List
 import httpx
@@ -24,9 +25,14 @@ class AIService:
         return bool(settings.AI_API_KEY and not settings.AI_DEMO_MODE)
 
     @classmethod
-    def _call_gemini_api(cls, prompt: str) -> Optional[str]:
+    def _call_gemini_api(
+        cls,
+        prompt: str,
+        image_bytes: Optional[bytes] = None,
+        image_mime: str = "image/png"
+    ) -> Optional[str]:
         """
-        Calls Google Gemini REST API synchronously using httpx.
+        Calls Google Gemini REST API synchronously using httpx (supports multimodal vision when image_bytes is passed).
         Enforces 10-second timeout and returns None on any network or API error,
         allowing graceful fallback to the deterministic simulation engine.
         """
@@ -35,17 +41,25 @@ class AIService:
 
         try:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.AI_MODEL}:generateContent?key={settings.AI_API_KEY}"
+            parts_payload: List[Dict[str, Any]] = [{"text": prompt}]
+            if image_bytes:
+                b64_img = base64.b64encode(image_bytes).decode("ascii")
+                parts_payload.append({
+                    "inline_data": {
+                        "mime_type": image_mime,
+                        "data": b64_img
+                    }
+                })
+
             payload = {
                 "contents": [
                     {
-                        "parts": [
-                            {"text": prompt}
-                        ]
+                        "parts": parts_payload
                     }
                 ],
                 "generationConfig": {
                     "temperature": 0.2,
-                    "maxOutputTokens": 350
+                    "maxOutputTokens": 450
                 }
             }
             with httpx.Client(timeout=10.0) as client:
@@ -121,38 +135,140 @@ class AIService:
         return re.sub(r'\s+', ' ', s).strip()
 
     @classmethod
-    def generate_image_description(cls, image_url: Optional[str], context: Optional[str] = "") -> Dict[str, Any]:
-        # Try live Gemini if configured
+    def _load_local_image_bytes(cls, image_url: Optional[str]) -> Optional[bytes]:
+        """Safely reads an uploaded image under UPLOAD_DIR when only image_url is provided."""
+        if not image_url or not isinstance(image_url, str):
+            return None
+        if not image_url.startswith("/uploads/"):
+            return None
+        rel = image_url[len("/uploads/"):].lstrip("/\\")
+        upload_root = os.path.abspath(settings.UPLOAD_DIR)
+        candidate = os.path.abspath(os.path.join(upload_root, rel))
+        if not candidate.startswith(upload_root + os.sep):
+            return None
+        if os.path.isfile(candidate):
+            try:
+                with open(candidate, "rb") as f:
+                    return f.read()
+            except Exception:
+                return None
+        return None
+
+    @classmethod
+    def generate_image_description(
+        cls,
+        image_url: Optional[str],
+        context: Optional[str] = "",
+        image_bytes: Optional[bytes] = None,
+        ocr_text: Optional[str] = None
+    ) -> Dict[str, Any]:
+        from backend.app.document_processing.image_processor import ImageProcessor
+        from backend.app.document_processing.ocr_engine import OCREngine
+
+        resolved_bytes = image_bytes if image_bytes else cls._load_local_image_bytes(image_url)
+        visual_attrs = ImageProcessor.analyze_image_visual_attributes(resolved_bytes) if resolved_bytes else {}
+
+        extracted_ocr = (ocr_text or "").strip()
+        if not extracted_ocr and resolved_bytes:
+            try:
+                ocr_res = OCREngine.ocr_image_bytes(resolved_bytes)
+                extracted_ocr = (ocr_res.get("text") or "").strip()
+            except Exception:
+                extracted_ocr = ""
+
+        clean_ocr = re.sub(r'\s+', ' ', extracted_ocr).strip()
+        color_summary = visual_attrs.get("color_summary", "")
+        dominant_colors = visual_attrs.get("dominant_colors", [])
+        color_details = visual_attrs.get("color_details", [])
+        dims_note = (
+            f"{visual_attrs['width']}x{visual_attrs['height']} px ({visual_attrs['orientation']})"
+            if visual_attrs.get("width") and visual_attrs.get("height")
+            else ""
+        )
+
+        # Try live Gemini Vision if configured
         if cls.is_live_configured():
+            mime = "image/jpeg" if (image_url or "").lower().endswith((".jpg", ".jpeg")) else "image/png"
             prompt = (
-                f"You are an accessibility specialist auditing an academic examination question paper. "
-                f"Provide a concise, factual, objective text description suitable for an alt-text attribute "
-                f"under WCAG 2.2 AA. The question context is: '{context}'. Do not hallucinate exam answers."
+                "You are an accessibility specialist auditing an academic examination question paper for students "
+                "with blindness, low vision, and color blindness (WCAG 2.2 AA). "
+                "Provide a clear, factual, objective description of this image without revealing or solving the answer.\n"
+                "Requirements:\n"
+                "1. Describe the visual type, structure, axes, shapes, and all visible text/labels.\n"
+                "2. Explicitly mention all colors present and map each color to its label, region, or pattern so color-blind students can distinguish elements.\n"
+                f"Question context: '{context or ''}'.\n"
+                f"Detected pixel color telemetry: '{color_summary or 'not available'}'.\n"
+                f"OCR text inside image: '{clean_ocr or 'none'}'."
             )
-            live_result = cls._call_gemini_api(prompt)
+            live_result = cls._call_gemini_api(prompt, image_bytes=resolved_bytes, image_mime=mime)
             if live_result:
+                alt_with_color = live_result
+                if color_summary and not any(c in live_result.lower() for c in ["color", "colour", "red", "blue", "green", "black", "monochrome"]):
+                    alt_with_color = f"{live_result} {color_summary}".strip()
                 return {
-                    "suggested_alt_text": live_result,
+                    "suggested_alt_text": alt_with_color,
+                    "suggested_diagram_description": alt_with_color,
+                    "color_summary": color_summary,
+                    "detected_colors": dominant_colors,
+                    "color_details": color_details,
+                    "ocr_labels": clean_ocr,
                     "confidence_score": 0.94,
-                    "rationale": f"Live {settings.AI_MODEL} vision analysis contextualized to problem statement.",
+                    "rationale": f"Live {settings.AI_MODEL} vision analysis with color-blind accessibility telemetry.",
                     "is_demo_generation": False,
                 }
 
-        # Deterministic demo simulation mode
+        # Deterministic pixel + OCR + context-aware accessibility description
         ctx_lower = (context or "").lower()
-        if "tree" in ctx_lower or "bst" in ctx_lower:
-            desc = "Diagram illustrating a binary search tree with root node value 15, left child 10, right child 20, demonstrating standard binary search invariant."
-        elif "chart" in ctx_lower or "graph" in ctx_lower:
-            desc = "A 2D coordinate plot displaying performance benchmarks on the Y-axis against input size N on the X-axis, showing logarithmic vs quadratic curves."
-        elif "circuit" in ctx_lower:
-            desc = "Digital logic schematic containing two inputs connected to an AND gate leading into an inverter (NAND logic gate)."
+        ocr_lower = clean_ocr.lower()
+        combined_hint = f"{ctx_lower} {ocr_lower}"
+
+        if "circuit" in combined_hint or "resistor" in combined_hint or "gate" in combined_hint or "voltage" in combined_hint:
+            subject_label = "Circuit schematic diagram"
+        elif "tree" in combined_hint or "bst" in combined_hint or "binary search" in combined_hint:
+            subject_label = "Tree structure diagram"
+        elif any(k in combined_hint for k in ["chart", "graph", "plot", "bar", "pie", "histogram", "axis", "curve"]):
+            subject_label = "Chart/graph visual"
+        elif any(k in combined_hint for k in ["flowchart", "state", "automata", "dfa", "nfa", "transition"]):
+            subject_label = "Flowchart / state diagram"
+        elif any(k in combined_hint for k in ["photo", "micrograph", "cell", "organelle", "picture"]):
+            subject_label = "Photographic / scientific image"
+        elif any(k in combined_hint for k in ["diagram", "figure", "schematic"]):
+            subject_label = "Labeled technical diagram"
         else:
-            desc = "A high-contrast educational visual depicting technical concepts, with labeled components, clear boundaries, and structured axes."
+            subject_label = "Educational visual graphic"
+
+        alt_parts = [subject_label]
+        if dims_note:
+            alt_parts[0] += f" ({dims_note})"
+        if clean_ocr:
+            snippet = clean_ocr[:140] + ("..." if len(clean_ocr) > 140 else "")
+            alt_parts.append(f"with visible labels/text: '{snippet}'")
+        if color_summary:
+            alt_parts.append(color_summary)
+        else:
+            alt_parts.append("with structured high-contrast visual elements.")
+
+        desc = " ".join(alt_parts)
+
+        detail_parts = [f"Visual Overview: {subject_label}{f' ({dims_note})' if dims_note else ''}."]
+        if clean_ocr:
+            detail_parts.append(f"Visible Text & Labels in Image: {clean_ocr}.")
+        if color_summary:
+            detail_parts.append(f"Color Recognition (for color-blind accessibility): {color_summary}")
+        else:
+            detail_parts.append("Color Recognition: Verify colors and pair any colored regions with distinct labels or patterns.")
+        detail_parts.append("Faculty Verification Note: Review and refine specific relationships or values before publishing.")
+        detailed_desc = " ".join(detail_parts)
 
         return {
             "suggested_alt_text": desc,
-            "confidence_score": 0.89,
-            "rationale": "Generated by Examora Accessibility Assistant based on visual element layout and context.",
+            "suggested_diagram_description": detailed_desc,
+            "color_summary": color_summary,
+            "detected_colors": dominant_colors,
+            "color_details": color_details,
+            "ocr_labels": clean_ocr,
+            "confidence_score": 0.89 if resolved_bytes else 0.82,
+            "rationale": "Generated from actual image pixel color analysis, OCR text labels, and question context.",
             "is_demo_generation": True,
         }
 

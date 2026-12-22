@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { useAccessibility } from '../contexts/AccessibilityContext';
+import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
 import { Eye, Type, Contrast, Volume2, X, Sliders, Check, Activity, VolumeX, Play } from 'lucide-react';
 
 export const AccessibilityToolbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const triggerBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   const {
@@ -35,27 +37,11 @@ export const AccessibilityToolbar: React.FC = () => {
     speakText,
   } = useAccessibility();
 
-  // Focus management & Escape key handling
-  useEffect(() => {
-    if (isOpen) {
-      closeBtnRef.current?.focus();
-
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setIsOpen(false);
-          triggerBtnRef.current?.focus();
-        }
-      };
-
-      window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
-    }
-  }, [isOpen]);
-
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsOpen(false);
-    triggerBtnRef.current?.focus();
-  };
+  }, []);
+
+  useDialogFocusTrap(isOpen, dialogRef, handleClose, closeBtnRef);
 
   const handleCategoryChange = (newCat: any) => {
     applyPresetCategory(newCat);
@@ -81,6 +67,8 @@ export const AccessibilityToolbar: React.FC = () => {
       {/* Accessible Accommodations Drawer/Modal */}
       {isOpen && (
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="accessibility-menu-title"
@@ -104,13 +92,18 @@ export const AccessibilityToolbar: React.FC = () => {
           <section className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" aria-labelledby="keyboard-help-title">
             <h3 id="keyboard-help-title" className="font-bold">Keyboard navigation guide</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd>: move between controls.</li>
-              <li><kbd>Enter</kbd> or <kbd>Space</kbd>: activate a button or switch.</li>
-              <li><kbd>Arrow keys</kbd>: move within controls that support arrow navigation.</li>
-              <li><kbd>Esc</kbd>: close this settings panel.</li>
+              <li><kbd>Alt + K</kbd>: open the full Keyboard Shortcuts Guide anywhere.</li>
+              <li><kbd>Tab</kbd> / <kbd>Shift + Tab</kbd>: move between links, inputs, and buttons.</li>
+              <li><kbd>Enter</kbd> or <kbd>Space</kbd>: activate a button, option, or switch.</li>
+              <li><kbd>Arrow keys</kbd>: move inside MCQ options or question filter tabs.</li>
+              <li><kbd>Alt + R</kbd> / <kbd>Alt + H</kbd>: read page aloud or jump by heading (TTS).</li>
+              <li><kbd>Alt + N</kbd> / <kbd>Alt + P</kbd> / <kbd>Alt + A</kbd>: next/previous question or jump to answer during exams.</li>
+              <li><kbd>Alt + L</kbd> / <kbd>Alt + F</kbd> / <kbd>Alt + S</kbd>: listen aloud, flag, or save exam answers.</li>
+              <li><kbd>1</kbd>–<kbd>9</kbd> or <kbd>A</kbd>–<kbd>D</kbd>: pick MCQ options directly (outside text fields).</li>
+              <li><kbd>Esc</kbd>: close this settings panel or active dialog.</li>
               <li>Use the “Skip to main content” link to bypass navigation.</li>
             </ul>
-            <p className="mt-2">For blind users, use your preferred screen reader (such as NVDA, JAWS, or VoiceOver). Examora will not automatically read every page aloud.</p>
+            <p className="mt-2">For blind users, use your preferred screen reader (such as NVDA, JAWS, or VoiceOver). Examora announces question transitions and saves politely via live regions.</p>
           </section>
 
           {/* Quick Presets */}

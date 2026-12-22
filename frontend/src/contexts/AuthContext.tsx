@@ -10,7 +10,13 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<UserRole>;
-  register: (email: string, fullName: string, password: string, role: string) => Promise<void>;
+  register: (
+    email: string,
+    fullName: string,
+    password: string,
+    role: string,
+    academic?: { enrolled_courses?: string[]; academic_year?: string; semester?: string }
+  ) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -58,8 +64,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return res.role;
   };
 
-  const register = async (email: string, fullName: string, password: string, regRole: string) => {
-    await api.register({ email, full_name: fullName, password, role: regRole });
+  const register = async (
+    email: string,
+    fullName: string,
+    password: string,
+    regRole: string,
+    academic?: { enrolled_courses?: string[]; academic_year?: string; semester?: string }
+  ) => {
+    await api.register({
+      email,
+      full_name: fullName,
+      password,
+      role: regRole,
+      ...(academic?.enrolled_courses ? { enrolled_courses: academic.enrolled_courses } : {}),
+      ...(academic?.academic_year ? { academic_year: academic.academic_year } : {}),
+      ...(academic?.semester ? { semester: academic.semester } : {}),
+    });
   };
 
   const logout = async () => {
