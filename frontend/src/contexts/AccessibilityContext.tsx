@@ -13,6 +13,7 @@ interface AccessibilityContextType {
   readingRuler: boolean;
   highContrast: boolean;
   ttsEnabled: boolean;
+  voiceToTextEnabled: boolean;
   timerAnnouncement: boolean;
   reducedMotion: boolean;
 
@@ -34,6 +35,7 @@ interface AccessibilityContextType {
   setReadingRuler: (active: boolean) => void;
   setHighContrast: (active: boolean) => void;
   setTtsEnabled: (active: boolean) => void;
+  setVoiceToTextEnabled: (active: boolean) => void;
   setTimerAnnouncement: (active: boolean) => void;
   setReducedMotion: (active: boolean) => void;
 
@@ -66,6 +68,14 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
   const [readingRuler, setReadingRuler] = useState<boolean>(false);
   const [highContrast, setHighContrast] = useState<boolean>(false);
   const [ttsEnabled, setTtsEnabledState] = useState<boolean>(false);
+  const [voiceToTextEnabled, setVoiceToTextEnabledState] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('examora_voice_to_text') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [voiceToTextExplicitlyDisabled, setVoiceToTextExplicitlyDisabled] = useState<boolean>(false);
   const [timerAnnouncement, setTimerAnnouncement] = useState<boolean>(true);
   const [ttsExplicitlyDisabled, setTtsExplicitlyDisabled] = useState<boolean>(false);
 
@@ -129,6 +139,20 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       speechService.setConfig({ enabled: true });
       speechService.speak('Global text-to-speech enabled.', { priority: 'high', interrupt: true });
     }
+  }, []);
+
+  const setVoiceToTextEnabled = useCallback((active: boolean) => {
+    setVoiceToTextEnabledState(active);
+    setVoiceToTextExplicitlyDisabled(!active);
+    try {
+      localStorage.setItem('examora_voice_to_text', active ? 'true' : 'false');
+    } catch {
+      // Ignore storage errors
+    }
+    speechService.announce(
+      active ? 'Voice-to-text dictation enabled.' : 'Voice-to-text dictation disabled.',
+      'polite'
+    );
   }, []);
 
   const setSpeechRate = useCallback((rate: number) => {
@@ -210,17 +234,23 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
               speechService.setConfig({ enabled: prof.tts_opt });
             }
 
-            // Restore custom speech preferences
-            if (prof.custom_preferences) {
-              const prefs = prof.custom_preferences;
-              if (prefs.speechRate) setSpeechRate(prefs.speechRate);
-              if (prefs.speechVolume) setSpeechVolume(prefs.speechVolume);
-              if (prefs.speechPitch) setSpeechPitch(prefs.speechPitch);
-              if (prefs.speechVoice) setSpeechVoice(prefs.speechVoice);
-              if (prefs.speechLang) setSpeechLang(prefs.speechLang);
-              if (prefs.ttsExplicitlyDisabled !== undefined) {
-                setTtsExplicitlyDisabled(prefs.ttsExplicitlyDisabled);
-              }
+            // Restore custom speech and voice-to-text preferences
+            const prefs = prof.custom_preferences || {};
+            if (prefs.speechRate) setSpeechRate(prefs.speechRate);
+            if (prefs.speechVolume) setSpeechVolume(prefs.speechVolume);
+            if (prefs.speechPitch) setSpeechPitch(prefs.speechPitch);
+            if (prefs.speechVoice) setSpeechVoice(prefs.speechVoice);
+            if (prefs.speechLang) setSpeechLang(prefs.speechLang);
+            if (prefs.ttsExplicitlyDisabled !== undefined) {
+              setTtsExplicitlyDisabled(prefs.ttsExplicitlyDisabled);
+            }
+            if (prefs.voiceToTextExplicitlyDisabled !== undefined) {
+              setVoiceToTextExplicitlyDisabled(Boolean(prefs.voiceToTextExplicitlyDisabled));
+            }
+            if (prefs.voiceToTextEnabled !== undefined) {
+              setVoiceToTextEnabledState(Boolean(prefs.voiceToTextEnabled));
+            } else if (prof.category === 'blind' && !prefs.voiceToTextExplicitlyDisabled) {
+              setVoiceToTextEnabledState(true);
             }
           }
         })
@@ -240,6 +270,8 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       setReadingRuler(false);
       setHighContrast(false);
       setTtsEnabledState(false);
+      setVoiceToTextEnabledState(false);
+      setVoiceToTextExplicitlyDisabled(false);
       speechService.setConfig({ enabled: false });
       setTimerAnnouncement(true);
       setTtsExplicitlyDisabled(false);
@@ -314,12 +346,20 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       setHighContrast(true);
       setTimerAnnouncement(true);
       setReadingRuler(false);
+      if (!voiceToTextExplicitlyDisabled) {
+        setVoiceToTextEnabledState(true);
+        try {
+          localStorage.setItem('examora_voice_to_text', 'true');
+        } catch {
+          // ignore
+        }
+      }
       // Blind mode defaults global speech to enabled unless student explicitly turned it off
       if (!ttsExplicitlyDisabled) {
         setTtsEnabledState(true);
         speechService.setConfig({ enabled: true });
         speechService.speak(
-          'Blind accommodation mode enabled. High contrast, keyboard navigation, and global text to speech activated.',
+          'Blind accommodation mode enabled. High contrast, keyboard navigation, voice-to-text dictation, and global text to speech activated.',
           { priority: 'high', interrupt: true }
         );
       }
@@ -348,6 +388,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
       setHighContrast(false);
       setReadingRuler(false);
       setTtsEnabledState(false);
+      setVoiceToTextEnabledState(false);
       speechService.setConfig({ enabled: false });
       setFontSpacing('normal');
     }
@@ -372,6 +413,8 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
           speechVoice,
           speechLang,
           ttsExplicitlyDisabled,
+          voiceToTextEnabled,
+          voiceToTextExplicitlyDisabled,
         },
       });
       announce('Accessibility profile and speech preferences saved successfully.', 'polite');
@@ -389,6 +432,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
         readingRuler,
         highContrast,
         ttsEnabled,
+        voiceToTextEnabled,
         timerAnnouncement,
         reducedMotion,
         speechRate,
@@ -407,6 +451,7 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
         setReadingRuler,
         setHighContrast,
         setTtsEnabled,
+        setVoiceToTextEnabled,
         setTimerAnnouncement,
         setReducedMotion,
         setSpeechRate,

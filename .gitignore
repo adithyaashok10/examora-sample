@@ -49,8 +49,9 @@ pnpm-debug.log*
 lerna-debug.log*
 .turbo
 
-# IDE
+# IDE & Agent Skills
 .vscode/
 .idea/
 *.swp
 *.swo
+.agents/

@@ -11,14 +11,33 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-teal-500 selection:text-white;
+    @apply bg-[#F8FAFC] text-slate-900 font-sans antialiased min-h-screen selection:bg-teal-600 selection:text-white;
+    background-image:
+      radial-gradient(at 12% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 48%),
+      radial-gradient(at 88% 4%, rgba(37, 99, 235, 0.05) 0px, transparent 45%);
+  }
+
+  .dark body {
+    @apply bg-slate-950 text-slate-100;
+    background-image:
+      radial-gradient(at 12% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 48%),
+      radial-gradient(at 88% 4%, rgba(59, 130, 246, 0.07) 0px, transparent 45%);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Outfit', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  button, a, select, summary, [role="button"], [role="switch"] {
+    cursor: pointer;
   }
 
   /* Accessible focus indicators conforming to WCAG 2.2 AA (2.4.11 / 2.4.13) */
   :focus-visible {
     outline: 3px solid #0284c7;
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   .dark :focus-visible {
@@ -75,6 +94,17 @@
 
 /* Keyboard help and controls */
 kbd { display: inline-block; padding: 0.1rem 0.35rem; border: 1px solid currentColor; border-radius: 0.25rem; font: inherit; font-weight: 700; }
+
+/* Color-blind safe dual-coded warning stripe pattern for progress bars */
+.pattern-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 255, 255, 0.28) 4px,
+    rgba(255, 255, 255, 0.28) 8px
+  );
+}
 
 /* Skip Navigation Link for Screen Readers and Keyboard users */
 .skip-link {

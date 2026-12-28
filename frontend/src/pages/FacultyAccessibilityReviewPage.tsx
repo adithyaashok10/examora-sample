@@ -14,6 +14,15 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
   const [exam, setExam] = useState<Exam | null>(null);
   const [issues, setIssues] = useState<AccessibilityIssue[]>([]);
   const [categoryScores, setCategoryScores] = useState<Record<string, number>>({});
+  const [validationHistory, setValidationHistory] = useState<Array<{
+    id: number;
+    run_at: string | null;
+    overall_score: number;
+    passed_checks: number;
+    failed_checks: number;
+    critical_issues: number;
+    high_issues: number;
+  }>>([]);
   const [passedChecks, setPassedChecks] = useState<number>(0);
   const [failedChecks, setFailedChecks] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
@@ -41,9 +50,10 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
       const issuesData = await api.getExamIssues(parseInt(examId));
       setIssues(issuesData);
       const report = await api.getAccessibilityReport(parseInt(examId));
-      setCategoryScores(report.category_scores || {});
-      setPassedChecks(report.passed_checks || 0);
-      setFailedChecks(report.failed_checks || issuesData.length);
+      setCategoryScores(report?.category_scores || {});
+      setValidationHistory(Array.isArray(report?.validation_history) ? report.validation_history : []);
+      setPassedChecks(report?.passed_checks || 0);
+      setFailedChecks(report?.failed_checks || issuesData.length);
     } catch {
       // handled
     } finally {
@@ -78,7 +88,8 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
     try {
       const res = await api.remediateExam(parseInt(examId));
       await loadData();
-      alert(`Remediation applied successfully! New accessibility score: ${res.new_score}%.`);
+      const updatedScore = res?.score_after ?? res?.new_score ?? exam?.accessibility_score ?? 0;
+      alert(`Remediation applied successfully! New accessibility score: ${updatedScore}%.`);
     } catch (err: any) {
       alert(err.message || 'Remediation failed');
     } finally {
@@ -239,7 +250,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
 
           {examId && (
             <a
-              href={`http://localhost:8000/api/accessibility/download-report/${examId}`}
+              href={typeof api.getDownloadReportUrl === 'function' ? api.getDownloadReportUrl(parseInt(examId)) : `#`}
               target="_blank"
               rel="noreferrer"
               className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-teal-300 text-xs font-bold rounded-xl border border-teal-500 shadow-sm flex items-center gap-2 focus:ring-4 focus:ring-teal-400"
@@ -361,16 +372,52 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
           <div className="font-extrabold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
             <span>Deterministic Scoring Algorithm:</span>
-            <span className="font-mono text-teal-700 dark:text-teal-400">Final Score = 100 - Severity Penalties</span>
+            <span className="font-mono text-teal-700 dark:text-teal-400">Weighted Category Score - 0.4 * Severity Penalties</span>
           </div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-            Critical (-12), High (-6), Medium (-3), Low (-1)
+            Critical (-12), High (-6), Medium (-2.5), Low (-1)
           </span>
         </div>
         <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
           <strong>Mandatory WCAG Disclosure:</strong> The Examora Accessibility Score is an automated and AI-assisted educational evaluation tool designed to assist faculty remediation. It does not constitute an official third-party WCAG certification. Accessible delivery must be corroborated through manual verification with native assistive technologies (NVDA, JAWS, VoiceOver) and human student evaluations.
         </p>
       </div>
+
+      {/* Validation History & Issue Progression */}
+      {validationHistory.length > 0 && (
+        <section
+          aria-labelledby="validation-history-heading"
+          className="p-5 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3"
+        >
+          <div className="flex items-center justify-between">
+            <h2 id="validation-history-heading" className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+              Validation Progression & Resolved vs. Unresolved History
+            </h2>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+              {validationHistory.length} Audit Run(s)
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {validationHistory.slice(-4).map((run, idx) => (
+              <div
+                key={run.id || idx}
+                className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1"
+              >
+                <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200">
+                  <span>Run #{validationHistory.indexOf(run) + 1}</span>
+                  <span className="text-teal-700 dark:text-teal-300 font-black">{run.overall_score}%</span>
+                </div>
+                <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Passed: <strong>{run.passed_checks}</strong> &bull; Issues: <strong>{run.failed_checks}</strong>
+                </div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  Critical: {run.critical_issues} &bull; High: {run.high_issues}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Issues Remediation Section with Advanced Multi-Attribute Filters */}
       <section className="space-y-4" aria-labelledby="remediation-heading">

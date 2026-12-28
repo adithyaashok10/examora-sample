@@ -7,7 +7,8 @@ from typing import List, Dict, Any
 
 from backend.app.database.session import get_db
 from backend.app.models.models import (
-    User, Exam, Question, ValidationRun, AccessibilityIssue, AccessibilityReport, DocumentUpload
+    User, Exam, Question, ValidationRun, AccessibilityIssue, AccessibilityReport, DocumentUpload,
+    StudentSubmission, Result, SubmissionStatus
 )
 from backend.app.schemas.schemas import (
     ValidationRunResponse, AccessibilityIssueResponse, IssueResolutionRequest
@@ -164,16 +165,33 @@ def get_accessibility_report_data(
     if not exam:
         raise HTTPException(status_code=404, detail="Exam not found")
 
-    last_run = (
+    runs = (
         db.query(ValidationRun)
         .filter(ValidationRun.exam_id == exam.id)
-        .order_by(ValidationRun.run_at.desc())
-        .first()
+        .order_by(ValidationRun.run_at.asc())
+        .all()
     )
+    last_run = runs[-1] if runs else None
 
     issues = db.query(AccessibilityIssue).filter(AccessibilityIssue.exam_id == exam.id).all()
     unresolved = [i for i in issues if i.status == "unresolved"]
     resolved = [i for i in issues if i.status == "resolved"]
+
+    validation_history = [
+        {
+            "id": r.id,
+            "run_at": r.run_at.isoformat() if r.run_at else None,
+            "overall_score": r.overall_score,
+            "passed_checks": r.passed_checks,
+            "failed_checks": r.failed_checks,
+            "critical_issues": r.critical_issues,
+            "high_issues": r.high_issues,
+            "medium_issues": r.medium_issues,
+            "low_issues": r.low_issues,
+            "category_scores": r.category_scores or {},
+        }
+        for r in runs
+    ]
 
     return {
         "exam_id": exam.id,
@@ -185,12 +203,134 @@ def get_accessibility_report_data(
         "total_issues": len(issues),
         "unresolved_count": len(unresolved),
         "resolved_count": len(resolved),
+        "passed_checks": last_run.passed_checks if last_run else 0,
+        "failed_checks": last_run.failed_checks if last_run else len(issues),
         "category_scores": last_run.category_scores if last_run else {},
         "critical_issues": sum(1 for i in unresolved if i.severity == "critical"),
         "high_issues": sum(1 for i in unresolved if i.severity == "high"),
         "medium_issues": sum(1 for i in unresolved if i.severity == "medium"),
         "low_issues": sum(1 for i in unresolved if i.severity == "low"),
+        "validation_history": validation_history,
         "issues": [AccessibilityIssueResponse.model_validate(i) for i in issues]
+    }
+
+
+@router.get("/analytics", response_model=Dict[str, Any])
+def get_accessibility_analytics(
+    current_user: User = Depends(require_faculty),
+    db: Session = Depends(get_db)
+):
+    """
+    Aggregated Reports & Analytics endpoint matching HLD/LLD specifications:
+    - Accessibility score & category averages across courseware
+    - Top recurring accessibility issue codes & resolution rates
+    - Exam usage statistics & student performance summary
+    """
+    exam_query = db.query(Exam)
+    if current_user.role != "admin":
+        exam_query = exam_query.filter(Exam.faculty_id == current_user.id)
+    exams = exam_query.order_by(Exam.created_at.desc()).all()
+    exam_ids = [e.id for e in exams]
+
+    if not exam_ids:
+        return {
+            "total_exams": 0,
+            "validated_exams": 0,
+            "published_exams": 0,
+            "average_accessibility_score": 0.0,
+            "total_issues": 0,
+            "resolved_issues": 0,
+            "unresolved_issues": 0,
+            "category_averages": {},
+            "top_issue_codes": [],
+            "exam_performance": [],
+        }
+
+    validated_exams = [e for e in exams if e.last_validated_at is not None]
+    published_exams = [e for e in exams if e.status == "published"]
+    avg_score = (
+        round(sum((e.accessibility_score or 0.0) for e in validated_exams) / len(validated_exams), 1)
+        if validated_exams else 0.0
+    )
+
+    all_issues = db.query(AccessibilityIssue).filter(AccessibilityIssue.exam_id.in_(exam_ids)).all()
+    resolved_count = sum(1 for i in all_issues if i.status == "resolved")
+    unresolved_count = sum(1 for i in all_issues if i.status == "unresolved")
+
+    issue_map: Dict[str, Dict[str, Any]] = {}
+    for iss in all_issues:
+        entry = issue_map.setdefault(iss.issue_code, {
+            "issue_code": iss.issue_code,
+            "category": iss.category,
+            "severity": iss.severity,
+            "total": 0,
+            "unresolved": 0,
+            "resolved": 0,
+        })
+        entry["total"] += 1
+        if iss.status == "resolved":
+            entry["resolved"] += 1
+        else:
+            entry["unresolved"] += 1
+    top_issue_codes = sorted(issue_map.values(), key=lambda x: (-x["total"], x["issue_code"]))[:10]
+
+    # Category averages from latest validation run per exam
+    cat_totals: Dict[str, List[float]] = {}
+    for e in validated_exams:
+        latest = (
+            db.query(ValidationRun)
+            .filter(ValidationRun.exam_id == e.id)
+            .order_by(ValidationRun.run_at.desc())
+            .first()
+        )
+        if latest and latest.category_scores:
+            for k, v in latest.category_scores.items():
+                cat_totals.setdefault(k, []).append(float(v))
+    category_averages = {
+        k: round(sum(vals) / len(vals), 1)
+        for k, vals in cat_totals.items() if vals
+    }
+
+    # Usage & student performance analysis per exam
+    submissions = db.query(StudentSubmission).filter(StudentSubmission.exam_id.in_(exam_ids)).all()
+    results = db.query(Result).filter(Result.exam_id.in_(exam_ids)).all()
+    subs_by_exam: Dict[int, List[StudentSubmission]] = {}
+    for s in submissions:
+        subs_by_exam.setdefault(s.exam_id, []).append(s)
+    res_by_exam: Dict[int, List[Result]] = {}
+    for r in results:
+        res_by_exam.setdefault(r.exam_id, []).append(r)
+
+    exam_performance = []
+    for e in exams:
+        e_subs = subs_by_exam.get(e.id, [])
+        e_res = res_by_exam.get(e.id, [])
+        passed_res = sum(1 for r in e_res if r.is_passed)
+        avg_pct = round(sum(r.percentage for r in e_res) / len(e_res), 1) if e_res else None
+        pass_rate = round((passed_res / len(e_res)) * 100.0, 1) if e_res else None
+        exam_performance.append({
+            "exam_id": e.id,
+            "title": e.title,
+            "subject": e.subject,
+            "status": e.status,
+            "accessibility_score": e.accessibility_score,
+            "submission_count": len(e_subs),
+            "evaluated_count": len(e_res),
+            "pass_rate_pct": pass_rate,
+            "average_score_pct": avg_pct,
+        })
+
+    return {
+        "total_exams": len(exams),
+        "validated_exams": len(validated_exams),
+        "published_exams": len(published_exams),
+        "average_accessibility_score": avg_score,
+        "total_issues": len(all_issues),
+        "resolved_issues": resolved_count,
+        "unresolved_issues": unresolved_count,
+        "category_averages": category_averages,
+        "top_issue_codes": top_issue_codes,
+        "exam_performance": exam_performance,
     }
 
 

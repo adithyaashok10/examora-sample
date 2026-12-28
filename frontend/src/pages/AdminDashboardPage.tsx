@@ -92,31 +92,31 @@ export const AdminDashboardPage: React.FC = () => {
       {/* Metrics Cards */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-slate-600 shadow-soft space-y-1.5">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Total Users</span>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">{stats.total_users}</div>
+            <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">{stats.total_users}</div>
             <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
               {stats.student_count} Students &bull; {stats.faculty_count} Faculty
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-600 shadow-soft space-y-1.5">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Total Examinations</span>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">{stats.total_exams}</div>
+            <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">{stats.total_exams}</div>
             <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
               {stats.published_exams} Published Active
             </div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-sky-600 shadow-soft space-y-1.5">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Student Submissions</span>
-            <div className="text-3xl font-black text-slate-900 dark:text-white">{stats.total_submissions}</div>
+            <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">{stats.total_submissions}</div>
             <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Recorded sessions</div>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-1.5">
             <span className="text-xs font-bold text-teal-700 dark:text-teal-300 uppercase tracking-wider">Avg Accessibility Score</span>
-            <div className="text-3xl font-black text-teal-700 dark:text-teal-400">{stats.avg_accessibility_score}%</div>
+            <div className="font-display text-3xl font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{stats.avg_accessibility_score}%</div>
             <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">System Operational</div>
           </div>
         </div>

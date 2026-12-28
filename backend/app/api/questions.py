@@ -6,6 +6,7 @@ from backend.app.database.session import get_db
 from backend.app.models.models import User, Exam, Question, QuestionOption
 from backend.app.schemas.schemas import QuestionCreate, QuestionUpdate, QuestionResponse
 from backend.app.security.deps import require_faculty, log_audit_action
+from backend.app.ai.ai_service import AIService
 
 router = APIRouter(tags=["Questions"])
 
@@ -23,6 +24,10 @@ def add_question(
     if current_user.role != "admin" and exam.faculty_id != current_user.id:
         raise HTTPException(status_code=403, detail="Unauthorized")
 
+    resolved_mathml = q_in.mathml_content
+    if q_in.latex_content and not resolved_mathml:
+        resolved_mathml = AIService.latex_to_mathml(q_in.latex_content)
+
     new_q = Question(
         exam_id=exam_id,
         question_number=q_in.question_number,
@@ -31,7 +36,7 @@ def add_question(
         marks=q_in.marks,
         page_number=q_in.page_number,
         latex_content=q_in.latex_content,
-        mathml_content=q_in.mathml_content,
+        mathml_content=resolved_mathml,
         image_url=q_in.image_url,
         image_alt_text=q_in.image_alt_text,
         diagram_description=q_in.diagram_description,
@@ -93,6 +98,9 @@ def update_question(
 
     for field, value in data.items():
         setattr(q, field, value)
+
+    if "latex_content" in data and "mathml_content" not in data:
+        q.mathml_content = AIService.latex_to_mathml(q.latex_content) if q.latex_content else None
 
     if options_data is not None:
         # Replace options

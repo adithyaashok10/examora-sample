@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { useAccessibility } from '../contexts/AccessibilityContext';
 import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
-import { Eye, Type, Contrast, Volume2, X, Sliders, Check, Activity, VolumeX, Play } from 'lucide-react';
+import { Eye, Type, Contrast, Volume2, X, Sliders, Check, Activity, VolumeX, Play, Mic } from 'lucide-react';
 
 export const AccessibilityToolbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +16,7 @@ export const AccessibilityToolbar: React.FC = () => {
     theme,
     readingRuler,
     ttsEnabled,
+    voiceToTextEnabled,
     reducedMotion,
     speechRate,
     speechVolume,
@@ -26,6 +27,7 @@ export const AccessibilityToolbar: React.FC = () => {
     setTheme,
     setReadingRuler,
     setTtsEnabled,
+    setVoiceToTextEnabled,
     setReducedMotion,
     setSpeechRate,
     setSpeechVolume,
@@ -99,6 +101,7 @@ export const AccessibilityToolbar: React.FC = () => {
               <li><kbd>Alt + R</kbd> / <kbd>Alt + H</kbd>: read page aloud or jump by heading (TTS).</li>
               <li><kbd>Alt + N</kbd> / <kbd>Alt + P</kbd> / <kbd>Alt + A</kbd>: next/previous question or jump to answer during exams.</li>
               <li><kbd>Alt + L</kbd> / <kbd>Alt + F</kbd> / <kbd>Alt + S</kbd>: listen aloud, flag, or save exam answers.</li>
+              <li><kbd>Alt + V</kbd> / <kbd>Alt + W</kbd>: dictate answer (Voice-to-Text) or read out written answer.</li>
               <li><kbd>1</kbd>–<kbd>9</kbd> or <kbd>A</kbd>–<kbd>D</kbd>: pick MCQ options directly (outside text fields).</li>
               <li><kbd>Esc</kbd>: close this settings panel or active dialog.</li>
               <li>Use the “Skip to main content” link to bypass navigation.</li>
@@ -122,11 +125,10 @@ export const AccessibilityToolbar: React.FC = () => {
                   key={preset.id}
                   onClick={() => handleCategoryChange(preset.id)}
                   aria-pressed={category === preset.id}
-                  className={`px-3 py-2 text-xs font-semibold rounded-lg border text-left flex items-center justify-between ${
-                    category === preset.id
+                  className={`px-3 py-2 text-xs font-semibold rounded-lg border text-left flex items-center justify-between ${category === preset.id
                       ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   <span>{preset.label}</span>
                   {category === preset.id && <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />}
@@ -146,11 +148,10 @@ export const AccessibilityToolbar: React.FC = () => {
                   key={size}
                   onClick={() => setFontSize(size)}
                   aria-pressed={fontSize === size}
-                  className={`py-1.5 text-xs rounded border ${
-                    fontSize === size
+                  className={`py-1.5 text-xs rounded border ${fontSize === size
                       ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-900 border-transparent font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold'
-                  }`}
+                    }`}
                 >
                   {size === 'normal' ? '100%' : size === 'large' ? '125%' : size === 'x-large' ? '150%' : '175%'}
                 </button>
@@ -174,11 +175,10 @@ export const AccessibilityToolbar: React.FC = () => {
                   key={t.id}
                   onClick={() => setTheme(t.id as any)}
                   aria-pressed={theme === t.id}
-                  className={`py-2 px-3 text-xs font-semibold rounded border text-left ${
-                    theme === t.id
+                  className={`py-2 px-3 text-xs font-semibold rounded border text-left ${theme === t.id
                       ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-                  }`}
+                    }`}
                 >
                   {t.label}
                 </button>
@@ -196,14 +196,12 @@ export const AccessibilityToolbar: React.FC = () => {
               aria-checked={readingRuler}
               aria-labelledby="label-reading-ruler"
               onClick={() => setReadingRuler(!readingRuler)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                readingRuler ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${readingRuler ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+                }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  readingRuler ? 'translate-x-6' : 'translate-x-1'
-                }`}
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${readingRuler ? 'translate-x-6' : 'translate-x-1'
+                  }`}
               />
             </button>
           </div>
@@ -220,14 +218,12 @@ export const AccessibilityToolbar: React.FC = () => {
                 aria-checked={ttsEnabled}
                 aria-labelledby="label-tts"
                 onClick={() => setTtsEnabled(!ttsEnabled)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                  ttsEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
-                }`}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${ttsEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+                  }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                    ttsEnabled ? 'translate-x-6' : 'translate-x-1'
-                  }`}
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${ttsEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
                 />
               </button>
             </div>
@@ -329,14 +325,38 @@ export const AccessibilityToolbar: React.FC = () => {
               aria-checked={reducedMotion}
               aria-labelledby="label-reduced-motion"
               onClick={() => setReducedMotion(!reducedMotion)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                reducedMotion ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${reducedMotion ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+                }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  reducedMotion ? 'translate-x-6' : 'translate-x-1'
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${reducedMotion ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+              />
+            </button>
+          </div>
+
+          {/* Voice-to-Text (Speech Dictation for Blind / Hands-Free Mode) */}
+          <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div>
+              <span id="label-voice-to-text" className="text-sm font-semibold flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
+                <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                Voice-to-Text (Blind Mode)
+              </span>
+              <span className="block text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
+                Dictate exam answers &amp; say &ldquo;read my answer&rdquo;
+              </span>
+            </div>
+            <button
+              role="switch"
+              aria-checked={voiceToTextEnabled}
+              aria-labelledby="label-voice-to-text"
+              onClick={() => setVoiceToTextEnabled(!voiceToTextEnabled)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 shrink-0 ${voiceToTextEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${voiceToTextEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
               />
             </button>
           </div>

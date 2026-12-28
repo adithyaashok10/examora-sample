@@ -3,6 +3,7 @@ from typing import List, Dict, Any, Tuple, Optional
 from backend.app.models.models import (
     Exam, Question, QuestionType, IssueSeverity, IssueCategory
 )
+from backend.app.ai.ai_service import AIService
 
 # Color dependency regex patterns
 COLOR_WORDS_PATTERN = re.compile(
@@ -15,6 +16,35 @@ AMBIGUOUS_LINKS_PATTERN = re.compile(r'^(click here|read more|link|here|more|inf
 
 # Image placeholder text patterns
 PLACEHOLDER_ALT_PATTERN = re.compile(r'^(image|img|pic|picture|photo|untitled|screenshot|diagram|graphic|figure)$', re.IGNORECASE)
+
+
+def _hex_to_rgb(hex_color: str) -> Optional[Tuple[int, int, int]]:
+    h = (hex_color or "").strip().lstrip("#")
+    if len(h) == 3 and re.match(r'^[0-9a-fA-F]{3}$', h):
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6 or not re.match(r'^[0-9a-fA-F]{6}$', h):
+        return None
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def compute_wcag_contrast_ratio(fg_hex: str, bg_hex: str = "#FFFFFF") -> Optional[float]:
+    """Computes WCAG 2.x relative luminance contrast ratio (1.0 to 21.0) between two hex colors."""
+    fg = _hex_to_rgb(fg_hex)
+    bg = _hex_to_rgb(bg_hex)
+    if not fg or not bg:
+        return None
+
+    def _rel_lum(rgb: Tuple[int, int, int]) -> float:
+        channels = []
+        for c in rgb:
+            srgb = c / 255.0
+            channels.append(srgb / 12.92 if srgb <= 0.03928 else ((srgb + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+
+    l1 = _rel_lum(fg)
+    l2 = _rel_lum(bg)
+    lighter, darker = max(l1, l2), min(l1, l2)
+    return round((lighter + 0.05) / (darker + 0.05), 2)
 
 
 class RuleBasedAccessibilityValidator:
@@ -163,6 +193,29 @@ class RuleBasedAccessibilityValidator:
                     "requires_manual_review": False,
                 })
 
+            for pair in document_metadata.get("color_pairs", []):
+                fg_hex = pair.get("fg")
+                bg_hex = pair.get("bg", "#FFFFFF")
+                min_req = float(pair.get("required_ratio", 4.5))
+                ratio = compute_wcag_contrast_ratio(fg_hex, bg_hex)
+                if ratio is not None:
+                    stats[IssueCategory.COLOR_CONTRAST]["total"] += 1
+                    if ratio < min_req:
+                        issues.append({
+                            "issue_code": "WCAG_COLOR_CONTRAST_BELOW_THRESHOLD",
+                            "category": IssueCategory.COLOR_CONTRAST,
+                            "severity": IssueSeverity.HIGH,
+                            "element_type": "color_pair",
+                            "page_or_q_number": pair.get("page", 1),
+                            "description": f"Foreground {fg_hex} on {bg_hex} yields {ratio}:1 contrast, below WCAG AA {min_req}:1 minimum.",
+                            "suggested_correction": f"Adjust foreground/background colors to meet at least {min_req}:1 luminance contrast.",
+                            "wcag_guideline": "WCAG 1.4.3 Contrast (Minimum) (Level AA)",
+                            "detection_method": "rule_based",
+                            "requires_manual_review": False,
+                        })
+                    else:
+                        stats[IssueCategory.COLOR_CONTRAST]["passed"] += 1
+
             # Heading Hierarchy checks from extracted document
             headings = document_metadata.get("headings_found", [])
             if headings:
@@ -233,7 +286,7 @@ class RuleBasedAccessibilityValidator:
         else:
             stats[IssueCategory.TEXT_READABILITY]["passed"] += 1
 
-        # Check for overly verbose unpunctuated run-on sentences (> 60 words)
+        # Check for overly verbose unpunctuated run-on sentences (> 60 words) or high reading complexity
         words = text.split()
         if len(words) > 60 and "." not in text and ";" not in text:
             issues.append({
@@ -249,6 +302,26 @@ class RuleBasedAccessibilityValidator:
                 "detection_method": "rule_based",
                 "requires_manual_review": True,
             })
+        elif len(words) >= 25:
+            readability = AIService.analyze_readability(text)
+            if readability["readability_level"] == "complex":
+                issues.append({
+                    "issue_code": "HIGH_READING_COMPLEXITY",
+                    "question_id": q.id,
+                    "category": IssueCategory.TEXT_READABILITY,
+                    "severity": IssueSeverity.LOW,
+                    "element_type": "question_text",
+                    "page_or_q_number": q.question_number,
+                    "description": (
+                        f"Question {q.question_number} has high reading complexity "
+                        f"(Flesch-Kincaid Grade {readability['flesch_kincaid_grade']}, "
+                        f"avg {readability['avg_sentence_length']} words/sentence)."
+                    ),
+                    "suggested_correction": "Split dense multi-clause sentences into shorter statements using plain phrasing (AI Readability Assistant available).",
+                    "wcag_guideline": "WCAG 3.1.5 Reading Level (Level AAA / Cognitive Support)",
+                    "detection_method": "rule_based",
+                    "requires_manual_review": True,
+                })
 
         # --- B. Color & Sensory Dependency ---
         stats[IssueCategory.COLOR_CONTRAST]["total"] += 1
@@ -259,6 +332,19 @@ class RuleBasedAccessibilityValidator:
         has_secondary_coding = bool(
             re.search(r'\b(labeled|marked with|dashed|solid|dotted|striped|hatched|\([A-D]\)|Option [A-D])\b', text, re.IGNORECASE)
         )
+        option_texts = " ".join((opt.option_text or "") for opt in (q.options or []))
+        option_color_only = None
+        if option_texts:
+            opt_match = re.search(
+                r'\b(?:the\s+)?(red|green|blue|yellow|orange|purple|pink)\s+(?:box|circle|line|bar|curve|button|highlight|dot|arrow|region|shaded|area)\b',
+                option_texts, re.IGNORECASE
+            )
+            opt_has_coding = bool(
+                re.search(r'\b(labeled|marked|dashed|solid|dotted|striped|hatched|pattern|marker)\b', option_texts, re.IGNORECASE)
+            )
+            if opt_match and not opt_has_coding:
+                option_color_only = opt_match.group(1)
+
         if suspicious_color_phrasing and not has_secondary_coding:
             detected_color = suspicious_color_phrasing.group(1)
             issues.append({
@@ -270,6 +356,20 @@ class RuleBasedAccessibilityValidator:
                 "page_or_q_number": q.question_number,
                 "description": f"Question {q.question_number} relies exclusively on color ('{detected_color}') without redundant shape, texture, or label cues. Students with color blindness cannot distinguish chromatic cues.",
                 "suggested_correction": "Add a secondary identifier such as letter labels, solid vs dashed line styling, or hatch patterns (e.g. 'Option A (marked with solid line and circle)').",
+                "wcag_guideline": "WCAG 1.4.1 Use of Color (Level A)",
+                "detection_method": "rule_based",
+                "requires_manual_review": True,
+            })
+        elif option_color_only:
+            issues.append({
+                "issue_code": "COLOR_EXCLUSIVE_OPTION",
+                "question_id": q.id,
+                "category": IssueCategory.COLOR_CONTRAST,
+                "severity": IssueSeverity.HIGH,
+                "element_type": "sensory_option",
+                "page_or_q_number": q.question_number,
+                "description": f"MCQ option in Question {q.question_number} refers exclusively to color ('{option_color_only}') without a secondary shape, line-style, or label cue.",
+                "suggested_correction": "Pair chromatic references in options with non-color cues such as dashed/solid borders, symbols, or numbered tags.",
                 "wcag_guideline": "WCAG 1.4.1 Use of Color (Level A)",
                 "detection_method": "rule_based",
                 "requires_manual_review": True,

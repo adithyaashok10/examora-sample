@@ -71,6 +71,9 @@ class AccessibilityRemediationService:
                 q.latex_content = math_res["suggested_latex"]
                 q.mathml_content = math_res.get("mathml_equivalent")
                 fixed_count += 1
+            elif q.latex_content and not q.mathml_content:
+                q.mathml_content = AIService.latex_to_mathml(q.latex_content)
+                fixed_count += 1
 
             # Remediation D: Data table missing header row
             if q.table_data:

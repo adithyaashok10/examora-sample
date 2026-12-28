@@ -57,15 +57,17 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-700 p-8 space-y-6">
+    <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-elevated border border-slate-200/90 dark:border-slate-800 p-8 sm:p-9 space-y-6">
         <div className="text-center space-y-2">
-          <img
-            src="/logo.png"
-            alt="Examora Logo"
-            className="w-16 h-16 object-contain mx-auto drop-shadow-sm mb-3"
-          />
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white">Sign In to Examora</h1>
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mx-auto mb-2 shadow-xs">
+            <img
+              src="/logo.png"
+              alt="Examora Logo"
+              className="w-12 h-12 object-contain"
+            />
+          </div>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Sign In to Examora</h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Access your accessible examination workspace
           </p>

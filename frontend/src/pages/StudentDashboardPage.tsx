@@ -133,12 +133,12 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Available Examinations: ${availableExams.length}. Ready for student attempts.`}
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
             Available Examinations
           </span>
-          <div className="text-3xl font-black text-slate-900 dark:text-white">
+          <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
             {availableExams.length}
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Ready for student attempts</div>
@@ -148,12 +148,12 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Examinations Completed: ${completedCount}. Submissions evaluated.`}
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-slate-500 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Examinations Completed
           </span>
-          <div className="text-3xl font-black text-slate-900 dark:text-white">
+          <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
             {completedCount}
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Submissions evaluated</div>
@@ -163,12 +163,12 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Assessments Passed: ${passedCount} of ${completedCount}. Passing criteria met.`}
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             Assessments Passed
           </span>
-          <div className="text-3xl font-black text-emerald-700 dark:text-emerald-400">
+          <div className="font-display text-3xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {passedCount}
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Passing criteria met</div>
@@ -178,12 +178,12 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Average Score: ${avgPercentage} percent. Cumulative academic standing.`}
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
             Average Score
           </span>
-          <div className="text-3xl font-black text-amber-700 dark:text-amber-400">
+          <div className="font-display text-3xl font-extrabold text-amber-700 dark:text-amber-400 tabular-nums">
             {avgPercentage}%
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Cumulative academic standing</div>

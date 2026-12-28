@@ -3,7 +3,7 @@ import { useAccessibility } from '../contexts/AccessibilityContext';
 import { MathRenderer } from '../components/MathRenderer';
 import {
   Eye, Glasses, Palette, Check, Save, Volume2, Type, Sliders, CheckCircle2, Activity,
-  VolumeX, Play, RotateCcw, Sparkles, Navigation
+  VolumeX, Play, RotateCcw, Sparkles, Navigation, Mic
 } from 'lucide-react';
 
 export const StudentProfilePage: React.FC = () => {
@@ -14,6 +14,7 @@ export const StudentProfilePage: React.FC = () => {
     theme,
     readingRuler,
     ttsEnabled,
+    voiceToTextEnabled,
     timerAnnouncement,
     reducedMotion,
     speechRate,
@@ -27,6 +28,7 @@ export const StudentProfilePage: React.FC = () => {
     setTheme,
     setReadingRuler,
     setTtsEnabled,
+    setVoiceToTextEnabled,
     setTimerAnnouncement,
     setReducedMotion,
     setSpeechRate,
@@ -411,6 +413,33 @@ export const StudentProfilePage: React.FC = () => {
               <span
                 className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
                   timerAnnouncement ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
+            <div>
+              <div id="profile-label-voice-to-text" className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <span>Voice-to-Text Dictation (Blind Mode)</span>
+              </div>
+              <div className="text-xs text-slate-600 dark:text-slate-400">
+                Speak exam answers hands-free, pick options by voice, or say &ldquo;read my answer&rdquo; during exams
+              </div>
+            </div>
+            <button
+              role="switch"
+              aria-checked={voiceToTextEnabled}
+              aria-labelledby="profile-label-voice-to-text"
+              onClick={() => setVoiceToTextEnabled(!voiceToTextEnabled)}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 shrink-0 ${
+                voiceToTextEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  voiceToTextEnabled ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
             </button>

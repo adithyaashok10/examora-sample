@@ -3,10 +3,11 @@ import { useParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import { Exam, Question } from '../types';
 import { MathRenderer, latexToAccessibleSpeech } from '../components/MathRenderer';
+import { voiceRecognitionService, parseSpokenExamInput } from '../accessibility/voiceRecognitionService';
 import {
   ArrowLeft, Eye, Volume2, ShieldAlert, Sparkles,
   CheckCircle2, AlertTriangle, HelpCircle, ZoomIn, ZoomOut,
-  Maximize2, Play, Square, Layers, Palette, Compass, RefreshCw
+  Maximize2, Play, Square, Layers, Palette, Compass, RefreshCw, Mic, MicOff
 } from 'lucide-react';
 
 type PreviewMode = 'blind' | 'low_vision' | 'color_blind' | 'standard';
@@ -30,11 +31,28 @@ export const FacultyExamPreviewPage: React.FC = () => {
   const [rulerActive, setRulerActive] = useState<boolean>(true);
   const [rulerY, setRulerY] = useState<number>(200);
 
-  // Screen Reader Speech Synthesis Simulation
+  // Screen Reader Speech Synthesis & Voice-to-Text Simulation
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [speechTranscript, setSpeechTranscript] = useState<string>('');
   const [speechLog, setSpeechLog] = useState<string[]>([]);
+  const [previewVoiceToText, setPreviewVoiceToText] = useState<boolean>(true);
+  const [previewVoiceListening, setPreviewVoiceListening] = useState<boolean>(false);
+  const [previewVoiceInterim, setPreviewVoiceInterim] = useState<string>('');
+  const [sampleAnswers, setSampleAnswers] = useState<Record<number, { selectedLabel?: string; text?: string }>>({});
+  const sampleAnswersRef = useRef(sampleAnswers);
+  sampleAnswersRef.current = sampleAnswers;
   const synthRef = useRef<SpeechSynthesis | null>(null);
+
+  useEffect(() => {
+    const unsub = voiceRecognitionService.subscribe((st) => {
+      setPreviewVoiceListening(st.listening);
+      setPreviewVoiceInterim(st.interimTranscript);
+    });
+    return () => {
+      unsub();
+      voiceRecognitionService.stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -134,6 +152,70 @@ export const FacultyExamPreviewPage: React.FC = () => {
       synthRef.current.cancel();
       setIsSpeaking(false);
     }
+  };
+
+  const speakWrittenPreviewAnswer = () => {
+    if (!activeQuestion) return;
+    const ans = sampleAnswersRef.current[activeQuestion.id];
+    let msg = '';
+    if (activeQuestion.question_type === 'mcq') {
+      const opt = activeQuestion.options?.find((o) => o.option_label === ans?.selectedLabel);
+      msg = opt
+        ? `Selected answer for Question ${activeQuestion.question_number} is Option ${opt.option_label}: ${opt.option_text}.`
+        : `No option selected yet for Question ${activeQuestion.question_number}.`;
+    } else {
+      const txt = (ans?.text || '').trim();
+      msg = txt
+        ? `Written answer for Question ${activeQuestion.question_number} is: ${txt}`
+        : `No answer has been written yet for Question ${activeQuestion.question_number}.`;
+    }
+
+    if (synthRef.current) {
+      synthRef.current.cancel();
+      const utterance = new SpeechSynthesisUtterance(msg);
+      utterance.rate = 0.95;
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      synthRef.current.speak(utterance);
+    }
+    setSpeechLog((prev) => [
+      `[${new Date().toLocaleTimeString()}] Q${activeQuestion.question_number}: ${msg}`,
+      ...prev.slice(0, 9),
+    ]);
+  };
+
+  const togglePreviewVoiceDictation = () => {
+    if (!previewVoiceToText || !activeQuestion) return;
+    if (previewVoiceListening) {
+      voiceRecognitionService.stop();
+      return;
+    }
+    voiceRecognitionService.start((spokenText) => {
+      const parsed = parseSpokenExamInput(spokenText, activeQuestion.question_type === 'mcq');
+      if (parsed.type === 'read_answer') {
+        speakWrittenPreviewAnswer();
+        return;
+      }
+      if (parsed.type === 'clear_answer') {
+        setSampleAnswers((prev) => ({ ...prev, [activeQuestion.id]: {} }));
+        return;
+      }
+      if (parsed.type === 'select_option') {
+        setSampleAnswers((prev) => ({
+          ...prev,
+          [activeQuestion.id]: { ...prev[activeQuestion.id], selectedLabel: parsed.label },
+        }));
+        return;
+      }
+      if (parsed.type === 'dictation_text') {
+        setSampleAnswers((prev) => {
+          const existing = (prev[activeQuestion.id]?.text || '').trim();
+          const nextText = existing ? `${existing} ${parsed.text}` : parsed.text;
+          return { ...prev, [activeQuestion.id]: { ...prev[activeQuestion.id], text: nextText } };
+        });
+      }
+    });
   };
 
   if (loading) {
@@ -300,11 +382,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
           <button
             onClick={() => setPreviewMode('blind')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${
-              previewMode === 'blind'
-                ? 'bg-indigo-600 text-white shadow-md'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${previewMode === 'blind'
+              ? 'bg-indigo-600 text-white shadow-md'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
           >
             <Volume2 className="w-4 h-4" />
             <span>Blind (Screen Reader & Audio)</span>
@@ -312,11 +393,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
           <button
             onClick={() => setPreviewMode('low_vision')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${
-              previewMode === 'low_vision'
-                ? 'bg-amber-600 text-white shadow-md'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${previewMode === 'low_vision'
+              ? 'bg-amber-600 text-white shadow-md'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
           >
             <ZoomIn className="w-4 h-4" />
             <span>Low Vision (Large Font & Themes)</span>
@@ -324,11 +404,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
           <button
             onClick={() => setPreviewMode('color_blind')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${
-              previewMode === 'color_blind'
-                ? 'bg-teal-600 text-white shadow-md'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${previewMode === 'color_blind'
+              ? 'bg-teal-600 text-white shadow-md'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
           >
             <Palette className="w-4 h-4" />
             <span>Color Blindness (CVD Filters)</span>
@@ -336,11 +415,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
           <button
             onClick={() => setPreviewMode('standard')}
-            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${
-              previewMode === 'standard'
-                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md'
-                : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-            }`}
+            className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${previewMode === 'standard'
+              ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md'
+              : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
           >
             <span>Standard Baseline View</span>
           </button>
@@ -397,11 +475,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
             <button
               onClick={() => setRulerActive(!rulerActive)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
-                rulerActive
-                  ? 'bg-amber-100 border-amber-400 text-amber-900 font-black'
-                  : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-              }`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${rulerActive
+                ? 'bg-amber-100 border-amber-400 text-amber-900 font-black'
+                : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
+                }`}
             >
               Reading Ruler: {rulerActive ? 'ON' : 'OFF'}
             </button>
@@ -409,7 +486,25 @@ export const FacultyExamPreviewPage: React.FC = () => {
         )}
 
         {previewMode === 'blind' && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={previewVoiceToText}
+              onClick={() => {
+                const next = !previewVoiceToText;
+                setPreviewVoiceToText(next);
+                if (!next && previewVoiceListening) voiceRecognitionService.stop();
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border ${previewVoiceToText
+                ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 text-teal-800 dark:text-teal-200'
+                : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
+                }`}
+            >
+              {previewVoiceToText ? <Mic className="w-3.5 h-3.5" /> : <MicOff className="w-3.5 h-3.5" />}
+              <span>Voice-to-Text: {previewVoiceToText ? 'ON' : 'OFF'}</span>
+            </button>
+
             {!isSpeaking ? (
               <button
                 onClick={speakCurrentReadout}
@@ -444,11 +539,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
             </div>
           ) : (
             <div
-              className={`p-8 rounded-3xl border shadow-sm transition-all ${
-                previewMode === 'low_vision'
-                  ? getLowVisionClasses()
-                  : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
-              }`}
+              className={`p-8 rounded-3xl border shadow-sm transition-all ${previewMode === 'low_vision'
+                ? getLowVisionClasses()
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
+                }`}
               style={{
                 fontSize: previewMode === 'low_vision' ? `${fontScale}%` : '100%',
                 lineHeight: previewMode === 'low_vision' ? '1.8' : '1.6'
@@ -560,15 +654,21 @@ export const FacultyExamPreviewPage: React.FC = () => {
                     {activeQuestion.options.map((opt) => (
                       <label
                         key={opt.id || opt.option_label}
-                        className={`flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${
-                          previewMode === 'low_vision'
-                            ? 'border-current'
-                            : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50'
-                        }`}
+                        className={`flex items-start gap-3 p-3.5 rounded-2xl border transition-all cursor-pointer ${previewMode === 'low_vision'
+                          ? 'border-current'
+                          : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+                          }`}
                       >
                         <input
                           type="radio"
                           name={`preview-q-${activeQuestion.id}`}
+                          checked={sampleAnswers[activeQuestion.id]?.selectedLabel === opt.option_label}
+                          onChange={() =>
+                            setSampleAnswers((prev) => ({
+                              ...prev,
+                              [activeQuestion.id]: { ...prev[activeQuestion.id], selectedLabel: opt.option_label },
+                            }))
+                          }
                           className="mt-1 text-teal-600 focus:ring-teal-500"
                         />
                         <div className="flex-1">
@@ -577,6 +677,65 @@ export const FacultyExamPreviewPage: React.FC = () => {
                         </div>
                       </label>
                     ))}
+                  </div>
+                )}
+
+                {/* Simulated Student Answer Input, Voice-to-Text & Readout Verification */}
+                {activeQuestion && (
+                  <div className="mt-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        Simulated Student Response (Blind / Voice-to-Text Test)
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {previewVoiceToText && (
+                          <button
+                            type="button"
+                            onClick={togglePreviewVoiceDictation}
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${previewVoiceListening
+                              ? 'bg-rose-600 text-white animate-pulse'
+                              : 'bg-teal-600 hover:bg-teal-500 text-white'
+                              }`}
+                          >
+                            {previewVoiceListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                            <span>{previewVoiceListening ? 'Stop Dictation' : 'Dictate Sample Answer'}</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={speakWrittenPreviewAnswer}
+                          className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                          <span>Read Answer Aloud</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {activeQuestion.question_type !== 'mcq' && (
+                      <textarea
+                        rows={3}
+                        aria-label="Simulated student response input"
+                        value={sampleAnswers[activeQuestion.id]?.text || ''}
+                        onChange={(e) =>
+                          setSampleAnswers((prev) => ({
+                            ...prev,
+                            [activeQuestion.id]: { ...prev[activeQuestion.id], text: e.target.value },
+                          }))
+                        }
+                        placeholder={
+                          previewVoiceToText
+                            ? 'Type or click Dictate Sample Answer to simulate student voice input...'
+                            : 'Voice-to-Text is OFF. Type a sample answer to test Read Answer Aloud...'
+                        }
+                        className="w-full p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
+                      />
+                    )}
+                    {previewVoiceListening && (
+                      <p className="text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                        Listening... {previewVoiceInterim ? `"${previewVoiceInterim}"` : 'Speak response or say "read my answer"'}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>
@@ -619,11 +778,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
                 <button
                   key={q.id}
                   onClick={() => setActiveQuestionIdx(idx)}
-                  className={`p-2.5 rounded-xl text-xs font-black transition-all ${
-                    idx === activeQuestionIdx
-                      ? 'bg-teal-600 text-white shadow-md'
-                      : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
-                  }`}
+                  className={`p-2.5 rounded-xl text-xs font-black transition-all ${idx === activeQuestionIdx
+                    ? 'bg-teal-600 text-white shadow-md'
+                    : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                    }`}
                 >
                   Q{q.question_number}
                 </button>

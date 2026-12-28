@@ -4,6 +4,10 @@ import { api } from '../services/api';
 import { BulkExamFailureItem, Exam, User } from '../types';
 import { ACADEMIC_YEARS, SEMESTERS } from '../constants/academics';
 import {
+  AccessibilityBentoAnalytics,
+  AccessibilityAnalyticsSummary,
+} from '../components/AccessibilityBentoAnalytics';
+import {
   LayoutDashboard, Plus, ShieldCheck,
   Eye, Edit, CheckCircle2, Trash2, Users,
   Sparkles, Info, Check, X, AlertTriangle, CheckSquare, Save
@@ -31,6 +35,7 @@ export const FacultyDashboardPage: React.FC = () => {
   const [selectedExamIds, setSelectedExamIds] = useState<number[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState<'publish' | 'delete' | null>(null);
   const [bulkFailureDetails, setBulkFailureDetails] = useState<BulkExamFailureItem[]>([]);
+  const [analytics, setAnalytics] = useState<AccessibilityAnalyticsSummary | null>(null);
   const selectAllCheckboxRef = useRef<HTMLInputElement | null>(null);
 
   const fetchExams = async () => {
@@ -39,6 +44,14 @@ export const FacultyDashboardPage: React.FC = () => {
       setExams(data);
       const validIds = new Set(data.map((e) => e.id));
       setSelectedExamIds((prev) => prev.filter((id) => validIds.has(id)));
+      if (typeof api.getAccessibilityAnalytics === 'function') {
+        api
+          .getAccessibilityAnalytics()
+          .then((res) => {
+            if (res && typeof res === 'object') setAnalytics(res);
+          })
+          .catch(() => {});
+      }
     } catch {
       // handled
     } finally {
@@ -455,6 +468,7 @@ export const FacultyDashboardPage: React.FC = () => {
                     <th className="px-4 py-2.5">Student</th>
                     <th className="px-4 py-2.5">Year &amp; Semester</th>
                     <th className="px-4 py-2.5">Enrolled Courses / Subjects</th>
+                    <th className="px-4 py-2.5">Accessibility &amp; Voice</th>
                     <th className="px-4 py-2.5 text-right">Manage</th>
                   </tr>
                 </thead>
@@ -520,6 +534,18 @@ export const FacultyDashboardPage: React.FC = () => {
                           ) : (
                             <span className="text-slate-400 italic">No courses assigned</span>
                           )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            <span className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 font-bold capitalize">
+                              {(stu.accessibility_category || 'none').replace('_', ' ')}
+                            </span>
+                            {stu.voice_to_text_enabled && (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-bold">
+                                Voice-to-Text ON
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-right">
                           {isEditing ? (
@@ -629,29 +655,32 @@ export const FacultyDashboardPage: React.FC = () => {
         </section>
       )}
 
+      {/* Variant 2 Modular Bento Grid Accessibility Analytics */}
+      <AccessibilityBentoAnalytics exams={exams} analytics={analytics} />
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-slate-600 shadow-soft space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Total Examinations</span>
-          <div className="text-3xl font-black text-slate-900 dark:text-white">{totalExams}</div>
+          <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">{totalExams}</div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Courseware repository items</div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-600 shadow-soft space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Published & Active</span>
-          <div className="text-3xl font-black text-emerald-700 dark:text-emerald-400">{publishedExams}</div>
+          <div className="font-display text-3xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">{publishedExams}</div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Accessible to students</div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-600 shadow-soft space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">In Draft / Review</span>
-          <div className="text-3xl font-black text-amber-800 dark:text-amber-400">{draftExams}</div>
+          <div className="font-display text-3xl font-extrabold text-amber-800 dark:text-amber-400 tabular-nums">{draftExams}</div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Pending faculty validation</div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-2">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-2">
           <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">Average Content Score</span>
-          <div className="text-3xl font-black text-teal-700 dark:text-teal-400">{avgScore}%</div>
+          <div className="font-display text-3xl font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{avgScore}%</div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">{avgScore >= 90 ? 'Target achieved (≥90%)' : 'Remediation advised (<90%)'}</div>
         </div>
       </div>

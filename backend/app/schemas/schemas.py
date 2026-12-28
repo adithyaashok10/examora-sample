@@ -43,6 +43,8 @@ class UserResponse(UserBase):
     enrolled_courses: Optional[List[str]] = []
     academic_year: Optional[str] = None
     semester: Optional[str] = None
+    accessibility_category: Optional[str] = None
+    voice_to_text_enabled: Optional[bool] = None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)

@@ -346,7 +346,78 @@ class AIService:
         }
 
     @classmethod
+    def analyze_readability(cls, text: str) -> Dict[str, Any]:
+        """
+        Computes deterministic cognitive readability telemetry (Flesch Reading Ease,
+        Flesch-Kincaid Grade Level, average sentence length, and complex word ratio).
+        """
+        clean = re.sub(r'\s+', ' ', (text or '')).strip()
+        if not clean:
+            return {
+                "word_count": 0,
+                "sentence_count": 0,
+                "avg_sentence_length": 0.0,
+                "flesch_reading_ease": 100.0,
+                "flesch_kincaid_grade": 0.0,
+                "complex_word_ratio": 0.0,
+                "readability_level": "clear",
+            }
+
+        sentences = [s.strip() for s in re.split(r'[.!?;\n]+', clean) if s.strip()]
+        sentence_count = max(1, len(sentences))
+        words = re.findall(r"[A-Za-z0-9]+(?:'[A-Za-z]+)?", clean)
+        word_count = len(words)
+        if word_count == 0:
+            return {
+                "word_count": 0,
+                "sentence_count": sentence_count,
+                "avg_sentence_length": 0.0,
+                "flesch_reading_ease": 100.0,
+                "flesch_kincaid_grade": 0.0,
+                "complex_word_ratio": 0.0,
+                "readability_level": "clear",
+            }
+
+        def _count_syllables(word: str) -> int:
+            w = re.sub(r'[^a-z]', '', word.lower())
+            if not w:
+                return 1
+            if len(w) <= 3:
+                return 1
+            w = re.sub(r'(?:[^laeiouy]es|ed|[^laeiouy]e)$', '', w)
+            w = re.sub(r'^y', '', w)
+            groups = re.findall(r'[aeiouy]{1,2}', w)
+            return max(1, len(groups))
+
+        syllables = sum(_count_syllables(w) for w in words)
+        complex_words = sum(1 for w in words if _count_syllables(w) >= 3)
+        avg_sentence_len = word_count / sentence_count
+        avg_syllables_per_word = syllables / word_count
+
+        flesch_ease = round(206.835 - 1.015 * avg_sentence_len - 84.6 * avg_syllables_per_word, 1)
+        fk_grade = round(0.39 * avg_sentence_len + 11.8 * avg_syllables_per_word - 15.59, 1)
+        complex_ratio = round(complex_words / word_count, 3)
+
+        if fk_grade > 16.0 or avg_sentence_len > 35.0:
+            level = "complex"
+        elif fk_grade > 12.0 or avg_sentence_len > 24.0:
+            level = "moderate"
+        else:
+            level = "clear"
+
+        return {
+            "word_count": word_count,
+            "sentence_count": sentence_count,
+            "avg_sentence_length": round(avg_sentence_len, 1),
+            "flesch_reading_ease": max(0.0, min(100.0, flesch_ease)),
+            "flesch_kincaid_grade": max(0.0, fk_grade),
+            "complex_word_ratio": complex_ratio,
+            "readability_level": level,
+        }
+
+    @classmethod
     def improve_readability(cls, text: str) -> Dict[str, Any]:
+        before_metrics = cls.analyze_readability(text)
         if cls.is_live_configured():
             prompt = (
                 f"Improve the cognitive accessibility and readability of this examination question without changing "
@@ -354,31 +425,194 @@ class AIService:
             )
             live_result = cls._call_gemini_api(prompt)
             if live_result:
+                after_metrics = cls.analyze_readability(live_result)
                 return {
                     "original_text": text,
                     "suggested_text": live_result,
+                    "readability_before": before_metrics,
+                    "readability_after": after_metrics,
                     "confidence_score": 0.90,
                     "rationale": f"Refactored syntax via live {settings.AI_MODEL} for cognitive readability.",
                     "is_demo_generation": False,
                 }
 
-        # Simplify academic jargon while strictly preserving exam evaluation integrity
+        # Simplify verbose academic phrases while preserving exam evaluation integrity
         sentences = [s.strip() for s in text.replace("\n", " ").split(".") if s.strip()]
         if len(sentences) > 1:
             improved = ". ".join(sentences) + "."
         else:
             improved = text
 
-        improved = re.sub(r'it is imperative that students should', 'students must', improved, flags=re.IGNORECASE)
-        improved = re.sub(r'utilize', 'use', improved, flags=re.IGNORECASE)
+        replacements = [
+            (r'\bit is imperative that students should\b', 'students must'),
+            (r'\bit is imperative that\b', 'you must'),
+            (r'\butilize\b', 'use'),
+            (r'\bdemonstrate an understanding of\b', 'explain'),
+            (r'\bin accordance with\b', 'following'),
+            (r'\bsubsequently\b', 'then'),
+            (r'\bprior to\b', 'before'),
+        ]
+        for pat, repl in replacements:
+            improved = re.sub(pat, repl, improved, flags=re.IGNORECASE)
+
+        # Break overly long single clauses at ", which " or "; "
+        if before_metrics["avg_sentence_length"] > 30:
+            improved = re.sub(r',\s+which\s+', '. This ', improved, flags=re.IGNORECASE)
+            improved = re.sub(r';\s+', '. ', improved)
+
+        after_metrics = cls.analyze_readability(improved)
 
         return {
             "original_text": text,
             "suggested_text": improved,
+            "readability_before": before_metrics,
+            "readability_after": after_metrics,
             "confidence_score": 0.85,
-            "rationale": "Clarified sentence construction and simplified syntax without altering examination grading standards.",
+            "rationale": (
+                f"Clarified sentence construction and simplified syntax "
+                f"(Grade {before_metrics['flesch_kincaid_grade']} -> {after_metrics['flesch_kincaid_grade']})."
+            ),
             "is_demo_generation": True,
         }
+
+    @classmethod
+    def latex_to_mathml(cls, latex: str) -> str:
+        """
+        Deterministically compiles common mathematical LaTeX expressions into
+        structural W3C Presentation MathML for screen readers and accessible math engines.
+        """
+        from xml.sax.saxutils import escape
+
+        if not latex or not latex.strip():
+            return ""
+
+        s = latex.strip()
+        s = re.sub(r'^\$+|\$+$', '', s)
+        s = re.sub(r'^\\\[|\\\]$', '', s).strip()
+
+        def _expr_to_ml(expr: str) -> str:
+            expr = expr.strip()
+            if not expr:
+                return ""
+            out: List[str] = []
+            i = 0
+            n = len(expr)
+
+            def _read_group(pos: int) -> tuple[str, int]:
+                while pos < n and expr[pos].isspace():
+                    pos += 1
+                if pos >= n:
+                    return "", pos
+                if expr[pos] == "{":
+                    depth = 1
+                    start = pos + 1
+                    pos += 1
+                    while pos < n and depth > 0:
+                        if expr[pos] == "{":
+                            depth += 1
+                        elif expr[pos] == "}":
+                            depth -= 1
+                        pos += 1
+                    return expr[start:pos - 1], pos
+                if expr[pos] == "\\":
+                    m = re.match(r'^\\[A-Za-z]+', expr[pos:])
+                    if m:
+                        tok = m.group(0)
+                        return tok, pos + len(tok)
+                return expr[pos], pos + 1
+
+            greek_and_ops = {
+                "\\alpha": ("mi", "α"), "\\beta": ("mi", "β"), "\\gamma": ("mi", "γ"),
+                "\\delta": ("mi", "δ"), "\\theta": ("mi", "θ"), "\\lambda": ("mi", "λ"),
+                "\\mu": ("mi", "μ"), "\\pi": ("mi", "π"), "\\sigma": ("mi", "σ"),
+                "\\Theta": ("mi", "Θ"), "\\Omega": ("mi", "Ω"), "\\infty": ("mi", "∞"),
+                "\\le": ("mo", "≤"), "\\leq": ("mo", "≤"), "\\ge": ("mo", "≥"), "\\geq": ("mo", "≥"),
+                "\\ne": ("mo", "≠"), "\\neq": ("mo", "≠"), "\\approx": ("mo", "≈"),
+                "\\times": ("mo", "×"), "\\cdot": ("mo", "·"), "\\pm": ("mo", "±"),
+                "\\to": ("mo", "→"), "\\rightarrow": ("mo", "→"), "\\Rightarrow": ("mo", "⇒"),
+                "\\Leftrightarrow": ("mo", "⇔"), "\\forall": ("mo", "∀"), "\\exists": ("mo", "∃"),
+                "\\land": ("mo", "∧"), "\\lor": ("mo", "∨"), "\\neg": ("mo", "¬"),
+                "\\log": ("mi", "log"), "\\ln": ("mi", "ln"), "\\sin": ("mi", "sin"),
+                "\\cos": ("mi", "cos"), "\\tan": ("mi", "tan"), "\\lim": ("mo", "lim"),
+                "\\sum": ("mo", "∑"), "\\int": ("mo", "∫"),
+            }
+
+            while i < n:
+                ch = expr[i]
+                if ch.isspace():
+                    i += 1
+                    continue
+
+                token_ml = ""
+                if expr.startswith("\\frac", i):
+                    num, i = _read_group(i + 5)
+                    den, i = _read_group(i)
+                    token_ml = f"<mfrac><mrow>{_expr_to_ml(num)}</mrow><mrow>{_expr_to_ml(den)}</mrow></mfrac>"
+                elif expr.startswith("\\sqrt", i):
+                    arg, i = _read_group(i + 5)
+                    token_ml = f"<msqrt><mrow>{_expr_to_ml(arg)}</mrow></msqrt>"
+                elif expr.startswith("\\left", i) or expr.startswith("\\right", i):
+                    step = 5 if expr.startswith("\\left", i) else 6
+                    if i + step < n:
+                        delim = expr[i + step]
+                        token_ml = f"<mo>{escape(delim)}</mo>"
+                        i += step + 1
+                    else:
+                        i += step
+                        continue
+                elif ch == "\\":
+                    m = re.match(r'^\\[A-Za-z]+', expr[i:])
+                    if m:
+                        cmd = m.group(0)
+                        i += len(cmd)
+                        tag, sym = greek_and_ops.get(cmd, ("mi", cmd[1:]))
+                        token_ml = f"<{tag}>{escape(sym)}</{tag}>"
+                    else:
+                        i += 1
+                        continue
+                elif ch == "{":
+                    grp, i = _read_group(i)
+                    token_ml = f"<mrow>{_expr_to_ml(grp)}</mrow>"
+                elif ch.isdigit():
+                    m = re.match(r'^\d+(?:\.\d+)?', expr[i:])
+                    num_lit = m.group(0)
+                    i += len(num_lit)
+                    token_ml = f"<mn>{escape(num_lit)}</mn>"
+                elif ch.isalpha():
+                    token_ml = f"<mi>{escape(ch)}</mi>"
+                    i += 1
+                else:
+                    token_ml = f"<mo>{escape(ch)}</mo>"
+                    i += 1
+
+                # Check trailing ^ and _ modifiers attached to this base token
+                sub_ml = None
+                sup_ml = None
+                while i < n:
+                    while i < n and expr[i].isspace():
+                        i += 1
+                    if i < n and expr[i] == "^" and sup_ml is None:
+                        sup_arg, i = _read_group(i + 1)
+                        sup_ml = f"<mrow>{_expr_to_ml(sup_arg)}</mrow>"
+                    elif i < n and expr[i] == "_" and sub_ml is None:
+                        sub_arg, i = _read_group(i + 1)
+                        sub_ml = f"<mrow>{_expr_to_ml(sub_arg)}</mrow>"
+                    else:
+                        break
+
+                if sub_ml and sup_ml:
+                    token_ml = f"<msubsup>{token_ml}{sub_ml}{sup_ml}</msubsup>"
+                elif sup_ml:
+                    token_ml = f"<msup>{token_ml}{sup_ml}</msup>"
+                elif sub_ml:
+                    token_ml = f"<msub>{token_ml}{sub_ml}</msub>"
+
+                out.append(token_ml)
+
+            return "".join(out)
+
+        inner = _expr_to_ml(s)
+        return f'<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow>{inner}</mrow></math>'
 
     @classmethod
     def generate_latex_assistance(cls, raw_math_text: str) -> Dict[str, Any]:
@@ -388,13 +622,14 @@ class AIService:
         latex_candidate = re.sub(r'sum_\{(\w+)=(\w+)\}\^\{(\w+)\}', r'\\sum_{\1=\2}^{\3}', latex_candidate)
 
         speech_translation = cls.latex_to_speech(latex_candidate)
+        mathml_markup = cls.latex_to_mathml(latex_candidate)
 
         return {
             "original_text": raw_math_text,
             "suggested_latex": latex_candidate,
             "phonetic_speech": speech_translation,
-            "mathml_equivalent": f"<math xmlns='http://www.w3.org/1998/Math/MathML'><mrow><mi>{latex_candidate}</mi></mrow></math>",
+            "mathml_equivalent": mathml_markup,
             "confidence_score": 0.91,
-            "rationale": f"Structured formula with LaTeX and phonetic screen-reader translation: '{speech_translation}'.",
+            "rationale": f"Structured formula with LaTeX, W3C MathML, and phonetic screen-reader translation: '{speech_translation}'.",
             "is_demo_generation": not cls.is_live_configured(),
         }

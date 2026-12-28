@@ -17,6 +17,7 @@ from backend.app.schemas.schemas import (
 )
 from backend.app.document_processing.extractor import DocumentProcessingEngine
 from backend.app.security.deps import require_faculty, log_audit_action
+from backend.app.ai.ai_service import AIService
 
 router = APIRouter(prefix="/documents", tags=["Document Processing"])
 
@@ -383,13 +384,17 @@ def apply_extracted_content_to_exam(
                 if tbl_md and tbl_md not in q_text:
                     q_text = q_text + "\n\n" + tbl_md
 
+            latex_val = q_data.get("latex_content")
+            mathml_val = q_data.get("mathml_content") or (AIService.latex_to_mathml(latex_val) if latex_val else None)
+
             q = Question(
                 exam_id=exam.id,
                 question_number=current_highest_num + idx + 1,
                 question_text=q_text,
                 question_type=q_data.get("question_type", QuestionType.DESCRIPTIVE),
                 marks=float(q_data.get("marks", 2.0)),
-                latex_content=q_data.get("latex_content"),
+                latex_content=latex_val,
+                mathml_content=mathml_val,
                 table_data=q_data.get("table_data"),
                 page_number=q_data.get("page_number", 1),
                 image_url=img_url,

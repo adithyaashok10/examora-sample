@@ -6,8 +6,9 @@ import { MathRenderer } from '../components/MathRenderer';
 import { useDialogFocusTrap } from '../accessibility/useDialogFocusTrap';
 import {
   ArrowLeft, Users, CheckCircle2, Award, FileText,
-  Clock, Search, Edit3, Check, X, ShieldCheck, ChevronRight
+  Clock, Search, Edit3, Check, X, ShieldCheck, ChevronRight, Volume2
 } from 'lucide-react';
+import { speechService } from '../accessibility/speechService';
 
 export const FacultySubmissionsPage: React.FC = () => {
   const { examId } = useParams<{ examId: string }>();
@@ -362,9 +363,32 @@ export const FacultySubmissionsPage: React.FC = () => {
 
                         {/* Student Response Display */}
                         <div className="p-3.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                            Student Response:
-                          </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                              Student Response:
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const ansText =
+                                  ans.question_type === 'mcq'
+                                    ? ans.selected_option_text
+                                      ? `Option ${ans.selected_option_label}: ${ans.selected_option_text}`
+                                      : 'Not answered'
+                                    : ans.question_type === 'programming'
+                                    ? ans.code_response || 'No code submitted'
+                                    : ans.text_response || 'No written answer submitted';
+                                speechService.speak(
+                                  `Student response for Question ${ans.question_number}: ${ansText}`,
+                                  { priority: 'high', interrupt: true }
+                                );
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              Read Answer Aloud
+                            </button>
+                          </div>
                           {ans.question_type === 'mcq' ? (
                             <div className="text-xs font-black text-teal-600 dark:text-teal-400">
                               Selected: Option {ans.selected_option_label} - {ans.selected_option_text || '(Not Answered)'}

@@ -298,6 +298,10 @@ class ApiClient {
     return this.request(`/accessibility/scoring-methodology`);
   }
 
+  async getAccessibilityAnalytics(): Promise<any> {
+    return this.request(`/accessibility/analytics`);
+  }
+
   // --- AI Engine ---
   async generateImageDescription(imageUrl?: string | null, context?: string): Promise<{
     suggested_alt_text: string;

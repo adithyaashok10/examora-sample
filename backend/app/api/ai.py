@@ -210,6 +210,7 @@ def decide_ai_suggestion(
             q.question_text = content_to_apply
         elif sugg.suggestion_type == "latex_math":
             q.latex_content = content_to_apply
+            q.mathml_content = AIService.latex_to_mathml(content_to_apply)
 
         # Resolve associated issue
         if sugg.issue:

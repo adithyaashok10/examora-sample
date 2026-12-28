@@ -169,7 +169,7 @@ def get_students_directory(
     y_norm = _norm_token(year)
     s_norm = _norm_token(semester)
 
-    filtered: List[User] = []
+    filtered: List[UserResponse] = []
     for stu in students:
         stu_courses = [_norm_token(c) for c in (stu.enrolled_courses or [])]
         if c_norm and c_norm not in stu_courses:
@@ -178,7 +178,18 @@ def get_students_directory(
             continue
         if s_norm and _norm_token(stu.semester) != s_norm:
             continue
-        filtered.append(stu)
+        item = UserResponse.model_validate(stu)
+        prof = stu.accessibility_profile
+        if prof:
+            item.accessibility_category = prof.category
+            prefs = prof.custom_preferences or {}
+            if "voiceToTextEnabled" in prefs:
+                item.voice_to_text_enabled = bool(prefs["voiceToTextEnabled"])
+            elif prof.category == "blind":
+                item.voice_to_text_enabled = True
+            else:
+                item.voice_to_text_enabled = False
+        filtered.append(item)
     return filtered
 
 

@@ -17,6 +17,8 @@ export interface User {
   enrolled_courses?: string[];
   academic_year?: string | null;
   semester?: string | null;
+  accessibility_category?: AccessibilityCategory | null;
+  voice_to_text_enabled?: boolean | null;
   created_at: string;
 }
 

@@ -43,6 +43,13 @@ export function latexToAccessibleSpeech(latex: string): string {
   s = s.replace(/\\theta\b/g, 'theta');
   s = s.replace(/\\pi\b/g, 'pi');
   s = s.replace(/\\infty\b/g, 'infinity');
+  s = s.replace(/\\forall\b/g, 'for all');
+  s = s.replace(/\\exists\b/g, 'there exists');
+  s = s.replace(/\\land\b/g, 'and');
+  s = s.replace(/\\lor\b/g, 'or');
+  s = s.replace(/\\neg\b/g, 'not');
+  s = s.replace(/\\Rightarrow\b/g, 'implies');
+  s = s.replace(/\\Leftrightarrow\b/g, 'if and only if');
   s = s.replace(/\\log\b/g, 'log');
   s = s.replace(/\\ln\b/g, 'natural log');
   s = s.replace(/\\/g, '');
@@ -53,31 +60,50 @@ interface MathRendererProps {
   latex: string;
   displayMode?: boolean;
   speechText?: string;
+  mathmlContent?: string;
 }
 
 export const MathRenderer: React.FC<MathRendererProps> = ({
   latex,
   displayMode = false,
   speechText,
+  mathmlContent,
 }) => {
-  const renderedHtml = useMemo(() => {
+  const { visualHtml, accessibleMathml } = useMemo(() => {
     try {
-      return katex.renderToString(latex, {
+      const htmlOut = katex.renderToString(latex, {
         displayMode,
         throwOnError: false,
+        output: 'html',
       });
+      let mlOut = mathmlContent || '';
+      if (!mlOut) {
+        const mlRaw = katex.renderToString(latex, {
+          displayMode,
+          throwOnError: false,
+          output: 'mathml',
+        });
+        const match = mlRaw.match(/<math[\s\S]*<\/math>/i);
+        mlOut = match ? match[0] : '';
+      }
+      return { visualHtml: htmlOut, accessibleMathml: mlOut };
     } catch {
-      return latex;
+      return { visualHtml: latex, accessibleMathml: mathmlContent || '' };
     }
-  }, [latex, displayMode]);
+  }, [latex, displayMode, mathmlContent]);
 
   // Generate natural phonetic speech description for screen readers and TTS
   const accessibleSpeech = speechText || `Mathematical equation: ${latexToAccessibleSpeech(latex)}`;
 
   return (
-    <span className="inline-block my-1" role="math" aria-label={accessibleSpeech}>
+    <span
+      className="inline-block my-1"
+      role="math"
+      aria-label={accessibleSpeech}
+      data-mathml={accessibleMathml || undefined}
+    >
       <span
-        dangerouslySetInnerHTML={{ __html: renderedHtml }}
+        dangerouslySetInnerHTML={{ __html: visualHtml }}
         aria-hidden="true"
       />
       <span className="sr-only">{accessibleSpeech}</span>
