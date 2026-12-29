@@ -9,16 +9,16 @@ export default {
     extend: {
       colors: {
         examora: {
-          navy: '#0A192F',
-          dark: '#0F172A',
+          obsidian: '#090D16',
+          navy: '#0B0F17',
+          dark: '#111827',
           card: '#1E293B',
-          primary: '#1E40AF',
-          primaryHover: '#1D4ED8',
-          teal: '#0D9488',
-          cyan: '#06B6D4',
-          accent: '#14B8A6',
-          surface: '#F8FAFC',
-          border: '#E2E8F0',
+          primary: '#4338CA',
+          primaryHover: '#3730A3',
+          indigo: '#4F46E5',
+          emerald: '#059669',
+          surface: '#F6F7FB',
+          border: '#E5E7EB',
         }
       },
       fontFamily: {

@@ -58,12 +58,12 @@ export const AccessibilityToolbar: React.FC = () => {
         ref={triggerBtnRef}
         id="btn-accessibility-toolbar"
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-3 bg-slate-900 text-teal-400 font-semibold rounded-full shadow-2xl border-2 border-teal-500 hover:bg-slate-800 focus:ring-4 focus:ring-teal-400 transition-all"
+        className="fixed bottom-5 right-5 z-50 flex items-center gap-2 px-4 py-2.5 bg-[#090D16] text-white font-semibold rounded-xl shadow-elevated border border-indigo-500/70 hover:bg-slate-900 focus:ring-4 focus:ring-indigo-400 transition-all"
         aria-label="Open accessibility accommodations settings menu"
         aria-expanded={isOpen}
       >
-        <Sliders className="w-5 h-5" aria-hidden="true" />
-        <span className="text-sm font-bold">Accessibility</span>
+        <Sliders className="w-4 h-4 text-indigo-400" aria-hidden="true" />
+        <span className="text-xs font-bold tracking-wide">Accessibility</span>
       </button>
 
       {/* Accessible Accommodations Drawer/Modal */}
@@ -77,14 +77,14 @@ export const AccessibilityToolbar: React.FC = () => {
           className="fixed bottom-20 right-5 z-50 w-96 max-w-[90vw] bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 rounded-2xl shadow-2xl p-6 overflow-y-auto max-h-[80vh] text-slate-900 dark:text-slate-100"
         >
           <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-            <h2 id="accessibility-menu-title" className="text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-white">
-              <Eye className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <h2 id="accessibility-menu-title" className="font-display text-lg font-bold flex items-center gap-2 text-slate-900 dark:text-white">
+              <Eye className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               Accessibility Controls
             </h2>
             <button
               ref={closeBtnRef}
               onClick={handleClose}
-              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:ring-2 focus:ring-teal-500"
+              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:ring-2 focus:ring-indigo-500"
               aria-label="Close accessibility accommodations menu (Escape)"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -126,12 +126,12 @@ export const AccessibilityToolbar: React.FC = () => {
                   onClick={() => handleCategoryChange(preset.id)}
                   aria-pressed={category === preset.id}
                   className={`px-3 py-2 text-xs font-semibold rounded-lg border text-left flex items-center justify-between ${category === preset.id
-                      ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 font-bold'
+                      ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
                   <span>{preset.label}</span>
-                  {category === preset.id && <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />}
+                  {category === preset.id && <Check className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />}
                 </button>
               ))}
             </div>
@@ -140,7 +140,7 @@ export const AccessibilityToolbar: React.FC = () => {
           {/* Text Size */}
           <div className="mt-5">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Type className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" /> Font Size Scale
+              <Type className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" /> Font Size Scale
             </label>
             <div className="grid grid-cols-4 gap-1.5 mt-2">
               {(['normal', 'large', 'x-large', 'xx-large'] as const).map((size) => (
@@ -149,7 +149,7 @@ export const AccessibilityToolbar: React.FC = () => {
                   onClick={() => setFontSize(size)}
                   aria-pressed={fontSize === size}
                   className={`py-1.5 text-xs rounded border ${fontSize === size
-                      ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-900 border-transparent font-bold'
+                      ? 'bg-obsidian text-white dark:bg-indigo-600 dark:text-white border-transparent font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold'
                     }`}
                 >
@@ -162,7 +162,7 @@ export const AccessibilityToolbar: React.FC = () => {
           {/* Color Themes & High Contrast */}
           <div className="mt-5">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <Contrast className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" /> Themes & High Contrast
+              <Contrast className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" /> Themes & High Contrast
             </label>
             <div className="grid grid-cols-2 gap-2 mt-2">
               {[
@@ -176,7 +176,7 @@ export const AccessibilityToolbar: React.FC = () => {
                   onClick={() => setTheme(t.id as any)}
                   aria-pressed={theme === t.id}
                   className={`py-2 px-3 text-xs font-semibold rounded border text-left ${theme === t.id
-                      ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 font-bold'
+                      ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-bold'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                 >
@@ -196,7 +196,7 @@ export const AccessibilityToolbar: React.FC = () => {
               aria-checked={readingRuler}
               aria-labelledby="label-reading-ruler"
               onClick={() => setReadingRuler(!readingRuler)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${readingRuler ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${readingRuler ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
             >
               <span
@@ -210,7 +210,7 @@ export const AccessibilityToolbar: React.FC = () => {
           <div className="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
             <div className="flex items-center justify-between">
               <span id="label-tts" className="text-sm font-semibold flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                <Volume2 className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Volume2 className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                 Global Speech (TTS)
               </span>
               <button
@@ -218,7 +218,7 @@ export const AccessibilityToolbar: React.FC = () => {
                 aria-checked={ttsEnabled}
                 aria-labelledby="label-tts"
                 onClick={() => setTtsEnabled(!ttsEnabled)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${ttsEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${ttsEnabled ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
                   }`}
               >
                 <span
@@ -239,7 +239,7 @@ export const AccessibilityToolbar: React.FC = () => {
                     id="toolbar-voice-select"
                     value={speechVoice}
                     onChange={(e) => setSpeechVoice(e.target.value)}
-                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500"
+                    className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500"
                     aria-label="Synthesizer voice"
                   >
                     {availableVoices.length === 0 ? (
@@ -259,7 +259,7 @@ export const AccessibilityToolbar: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                       <span>Speed</span>
-                      <span className="font-bold text-teal-600 dark:text-teal-400">{speechRate.toFixed(2)}x</span>
+                      <span className="font-bold text-indigo-700 dark:text-indigo-400">{speechRate.toFixed(2)}x</span>
                     </div>
                     <input
                       type="range"
@@ -268,7 +268,7 @@ export const AccessibilityToolbar: React.FC = () => {
                       step="0.1"
                       value={speechRate}
                       onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-                      className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded cursor-pointer accent-teal-600"
+                      className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded cursor-pointer accent-indigo-700"
                       aria-label={`Speech rate: ${speechRate.toFixed(2)}x`}
                     />
                   </div>
@@ -276,7 +276,7 @@ export const AccessibilityToolbar: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center text-[10px] text-slate-600 dark:text-slate-400 mb-1">
                       <span>Volume</span>
-                      <span className="font-bold text-teal-600 dark:text-teal-400">{Math.round(speechVolume * 100)}%</span>
+                      <span className="font-bold text-indigo-700 dark:text-indigo-400">{Math.round(speechVolume * 100)}%</span>
                     </div>
                     <input
                       type="range"
@@ -285,7 +285,7 @@ export const AccessibilityToolbar: React.FC = () => {
                       step="0.05"
                       value={speechVolume}
                       onChange={(e) => setSpeechVolume(parseFloat(e.target.value))}
-                      className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded cursor-pointer accent-teal-600"
+                      className="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded cursor-pointer accent-indigo-700"
                       aria-label={`Speech volume: ${Math.round(speechVolume * 100)} percent`}
                     />
                   </div>
@@ -296,7 +296,7 @@ export const AccessibilityToolbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={testVoice}
-                    className="flex-1 py-1.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 shadow-sm"
+                    className="flex-1 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 shadow-sm"
                     aria-label="Test voice"
                   >
                     <Play className="w-3 h-3" /> Test Voice
@@ -317,7 +317,7 @@ export const AccessibilityToolbar: React.FC = () => {
           {/* Reduced Motion Toggle */}
           <div className="mt-4 flex items-center justify-between">
             <span id="label-reduced-motion" className="text-sm font-semibold flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-              <Activity className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <Activity className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               Reduced Motion
             </span>
             <button
@@ -325,7 +325,7 @@ export const AccessibilityToolbar: React.FC = () => {
               aria-checked={reducedMotion}
               aria-labelledby="label-reduced-motion"
               onClick={() => setReducedMotion(!reducedMotion)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${reducedMotion ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${reducedMotion ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
             >
               <span
@@ -339,7 +339,7 @@ export const AccessibilityToolbar: React.FC = () => {
           <div className="mt-4 flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
             <div>
               <span id="label-voice-to-text" className="text-sm font-semibold flex items-center gap-1.5 text-slate-800 dark:text-slate-200">
-                <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Mic className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                 Voice-to-Text (Blind Mode)
               </span>
               <span className="block text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
@@ -351,7 +351,7 @@ export const AccessibilityToolbar: React.FC = () => {
               aria-checked={voiceToTextEnabled}
               aria-labelledby="label-voice-to-text"
               onClick={() => setVoiceToTextEnabled(!voiceToTextEnabled)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 shrink-0 ${voiceToTextEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 shrink-0 ${voiceToTextEnabled ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
             >
               <span
@@ -368,7 +368,7 @@ export const AccessibilityToolbar: React.FC = () => {
                 await saveProfileToBackend();
                 handleClose();
               }}
-              className="w-full py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-xl transition-all shadow-md focus:ring-4 focus:ring-teal-300"
+              className="w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm rounded-xl transition-all shadow-md focus:ring-4 focus:ring-indigo-300"
             >
               Save As My Default
             </button>

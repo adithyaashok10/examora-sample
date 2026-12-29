@@ -61,8 +61,8 @@ export const StudentProfilePage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       <div>
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-          <Sliders className="w-8 h-8 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+        <h1 className="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+          <Sliders className="w-8 h-8 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
           Student Accessibility Profile
         </h1>
         <p className="mt-2 text-slate-700 dark:text-slate-300 text-sm">
@@ -82,8 +82,8 @@ export const StudentProfilePage: React.FC = () => {
       )}
 
       {/* Category Presets */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
+        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <span>Primary Accommodation Category</span>
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -117,19 +117,19 @@ export const StudentProfilePage: React.FC = () => {
               key={cat.id}
               onClick={() => applyPresetCategory(cat.id as any)}
               aria-pressed={category === cat.id}
-              className={`p-5 rounded-2xl border-2 text-left flex flex-col justify-between transition-all focus:ring-4 focus:ring-teal-400 ${
+              className={`p-5 rounded-2xl border-2 text-left flex flex-col justify-between transition-all focus:ring-4 focus:ring-indigo-400 ${
                 category === cat.id
-                  ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 shadow-md'
+                  ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 shadow-md'
                   : 'border-slate-200 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600'
               }`}
             >
               <div>
-                <cat.icon className="w-6 h-6 text-teal-600 dark:text-teal-400 mb-3" aria-hidden="true" />
+                <cat.icon className="w-6 h-6 text-indigo-700 dark:text-indigo-400 mb-3" aria-hidden="true" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">{cat.label}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{cat.desc}</p>
               </div>
               {category === cat.id && (
-                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-teal-700 dark:text-teal-300">
+                <div className="mt-4 flex items-center gap-1 text-xs font-bold text-indigo-700 dark:text-indigo-300">
                   <Check className="w-4 h-4" aria-hidden="true" /> Active
                 </div>
               )}
@@ -140,8 +140,8 @@ export const StudentProfilePage: React.FC = () => {
 
       {/* Fine-Tuning Accommodations */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Typography & Spacing</h2>
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Typography & Spacing</h2>
           
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 block">
@@ -155,7 +155,7 @@ export const StudentProfilePage: React.FC = () => {
                   aria-pressed={fontSize === s}
                   className={`py-2 text-xs font-bold rounded-xl border ${
                     fontSize === s
-                      ? 'bg-teal-600 text-white border-teal-600'
+                      ? 'bg-indigo-700 text-white border-indigo-700'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -177,7 +177,7 @@ export const StudentProfilePage: React.FC = () => {
                   aria-pressed={fontSpacing === sp}
                   className={`py-2 text-xs font-bold rounded-xl border ${
                     fontSpacing === sp
-                      ? 'bg-teal-600 text-white border-teal-600'
+                      ? 'bg-indigo-700 text-white border-indigo-700'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -204,7 +204,7 @@ export const StudentProfilePage: React.FC = () => {
                   aria-pressed={theme === t.id}
                   className={`p-3 text-xs font-bold rounded-xl border text-left ${
                     theme === t.id
-                      ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200'
+                      ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200'
                       : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -215,8 +215,8 @@ export const StudentProfilePage: React.FC = () => {
           </div>
         </section>
 
-        <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">Assistive Overlays & Audio</h2>
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">Assistive Overlays & Audio</h2>
 
           <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
             <div>
@@ -228,8 +228,8 @@ export const StudentProfilePage: React.FC = () => {
               aria-checked={readingRuler}
               aria-labelledby="profile-label-ruler"
               onClick={() => setReadingRuler(!readingRuler)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                readingRuler ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${
+                readingRuler ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
               <span
@@ -245,7 +245,7 @@ export const StudentProfilePage: React.FC = () => {
             <div className="flex items-center justify-between">
               <div>
                 <div id="profile-label-tts" className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                  <Volume2 className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <Volume2 className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                   <span>Global Text-to-Speech (TTS) & Automatic Speech</span>
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -257,8 +257,8 @@ export const StudentProfilePage: React.FC = () => {
                 aria-checked={ttsEnabled}
                 aria-labelledby="profile-label-tts"
                 onClick={() => setTtsEnabled(!ttsEnabled)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 shrink-0 ${
-                  ttsEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 shrink-0 ${
+                  ttsEnabled ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
                 }`}
               >
                 <span
@@ -281,7 +281,7 @@ export const StudentProfilePage: React.FC = () => {
                     id="speech-voice-select"
                     value={speechVoice}
                     onChange={(e) => setSpeechVoice(e.target.value)}
-                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                     aria-label="Select text-to-speech voice"
                   >
                     {availableVoices.length === 0 ? (
@@ -304,7 +304,7 @@ export const StudentProfilePage: React.FC = () => {
                       <label htmlFor="speech-rate-slider" className="font-bold text-slate-700 dark:text-slate-300">
                         Speech Rate (Speed)
                       </label>
-                      <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">
+                      <span className="font-mono text-indigo-700 dark:text-indigo-400 font-bold">
                         {speechRate.toFixed(2)}x
                       </span>
                     </div>
@@ -316,7 +316,7 @@ export const StudentProfilePage: React.FC = () => {
                       step="0.1"
                       value={speechRate}
                       onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
-                      className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                      className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-700"
                       aria-label={`Speech rate: ${speechRate.toFixed(2)} times normal speed`}
                     />
                     <div className="flex justify-between text-[10px] text-slate-500">
@@ -332,7 +332,7 @@ export const StudentProfilePage: React.FC = () => {
                       <label htmlFor="speech-volume-slider" className="font-bold text-slate-700 dark:text-slate-300">
                         Speech Volume
                       </label>
-                      <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">
+                      <span className="font-mono text-indigo-700 dark:text-indigo-400 font-bold">
                         {Math.round(speechVolume * 100)}%
                       </span>
                     </div>
@@ -344,7 +344,7 @@ export const StudentProfilePage: React.FC = () => {
                       step="0.05"
                       value={speechVolume}
                       onChange={(e) => setSpeechVolume(parseFloat(e.target.value))}
-                      className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-teal-600"
+                      className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-700"
                       aria-label={`Speech volume: ${Math.round(speechVolume * 100)} percent`}
                     />
                     <div className="flex justify-between text-[10px] text-slate-500">
@@ -360,7 +360,7 @@ export const StudentProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={testVoice}
-                    className="px-3.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-teal-400 shadow-sm"
+                    className="px-3.5 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-indigo-400 shadow-sm"
                     aria-label="Test Selected Voice"
                   >
                     <Play className="w-3.5 h-3.5" aria-hidden="true" />
@@ -370,7 +370,7 @@ export const StudentProfilePage: React.FC = () => {
                   <button
                     type="button"
                     onClick={stopSpeaking}
-                    className="px-3.5 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-800 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-teal-400 border border-slate-300 dark:border-slate-700"
+                    className="px-3.5 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-800 dark:text-slate-200 hover:text-rose-700 dark:hover:text-rose-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-indigo-400 border border-slate-300 dark:border-slate-700"
                     aria-label="Stop speech output immediately"
                   >
                     <VolumeX className="w-3.5 h-3.5 text-rose-500" aria-hidden="true" />
@@ -380,7 +380,7 @@ export const StudentProfilePage: React.FC = () => {
 
                 {/* Keyboard and Mouse Guidance Box */}
                 <div className="p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-1">
-                  <div className="font-bold flex items-center gap-1.5 text-teal-700 dark:text-teal-400">
+                  <div className="font-bold flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400">
                     <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Spoken Navigation Guide</span>
                   </div>
@@ -406,8 +406,8 @@ export const StudentProfilePage: React.FC = () => {
               aria-checked={timerAnnouncement}
               aria-labelledby="profile-label-timer"
               onClick={() => setTimerAnnouncement(!timerAnnouncement)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                timerAnnouncement ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${
+                timerAnnouncement ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
               <span
@@ -421,7 +421,7 @@ export const StudentProfilePage: React.FC = () => {
           <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700">
             <div>
               <div id="profile-label-voice-to-text" className="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
-                <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Mic className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                 <span>Voice-to-Text Dictation (Blind Mode)</span>
               </div>
               <div className="text-xs text-slate-600 dark:text-slate-400">
@@ -433,8 +433,8 @@ export const StudentProfilePage: React.FC = () => {
               aria-checked={voiceToTextEnabled}
               aria-labelledby="profile-label-voice-to-text"
               onClick={() => setVoiceToTextEnabled(!voiceToTextEnabled)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 shrink-0 ${
-                voiceToTextEnabled ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 shrink-0 ${
+                voiceToTextEnabled ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
               <span
@@ -455,8 +455,8 @@ export const StudentProfilePage: React.FC = () => {
               aria-checked={reducedMotion}
               aria-labelledby="profile-label-motion"
               onClick={() => setReducedMotion(!reducedMotion)}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-teal-500 ${
-                reducedMotion ? 'bg-teal-600' : 'bg-slate-300 dark:bg-slate-700'
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500 ${
+                reducedMotion ? 'bg-indigo-700' : 'bg-slate-300 dark:bg-slate-700'
               }`}
             >
               <span
@@ -470,20 +470,20 @@ export const StudentProfilePage: React.FC = () => {
       </div>
 
       {/* Live Preview of Questions with Current Accommodations */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center justify-between">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
+        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center justify-between">
           <span>Live Examination Preview with Your Accommodations</span>
-          <span className="text-xs font-semibold text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950 px-3 py-1 rounded-full border border-teal-200 dark:border-teal-800">
+          <span className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
             Theme: {theme} | Scale: {fontSize}
           </span>
         </h2>
         <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-teal-700 dark:text-teal-300 uppercase tracking-wider">Question 1 (5 Marks)</span>
+            <span className="text-xs font-black text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">Question 1 (5 Marks)</span>
             {ttsEnabled && (
               <button
                 onClick={() => speakText("Solve the recurrence relation using the Master Theorem:")}
-                className="flex items-center gap-1.5 text-xs font-bold text-teal-700 dark:text-teal-300 hover:underline"
+                className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline"
               >
                 <Volume2 className="w-4 h-4" aria-hidden="true" /> Listen
               </button>
@@ -507,7 +507,7 @@ export const StudentProfilePage: React.FC = () => {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="px-8 py-3.5 bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm rounded-xl shadow-lg transition-all focus:ring-4 focus:ring-teal-300 flex items-center gap-2 disabled:opacity-50"
+          className="px-8 py-3.5 bg-indigo-700 hover:bg-indigo-800 text-white font-extrabold text-sm rounded-xl shadow-lg transition-all focus:ring-4 focus:ring-indigo-300 flex items-center gap-2 disabled:opacity-50"
         >
           <Save className="w-4 h-4" aria-hidden="true" />
           {saving ? 'Saving...' : 'Save Accessibility Profile'}

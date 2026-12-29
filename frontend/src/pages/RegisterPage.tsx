@@ -81,21 +81,46 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-elevated border border-slate-200/90 dark:border-slate-800 p-8 sm:p-9 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mx-auto mb-2 shadow-xs">
-            <img
-              src="/logo.png"
-              alt="Examora Logo"
-              className="w-12 h-12 object-contain"
-            />
+    <div className="min-h-[calc(100vh-4rem)] grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Obsidian Showcase Column */}
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#090D16] text-white p-10 xl:p-12 flex-col justify-between border-r border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-indigo-700 flex items-center justify-center p-1.5 border border-indigo-500/40">
+            <img src="/logo.png" alt="Examora Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Create Examora Account</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Join the accessible academic examination network
+          <div>
+            <div className="font-display font-bold text-lg leading-none">Examora Studio</div>
+            <div className="font-mono text-[11px] text-slate-400 mt-1">Academic Exam Portal v2.0</div>
+          </div>
+        </div>
+
+        <div className="space-y-4 max-w-md">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-bold text-indigo-300">
+            Academic Onboarding
+          </span>
+          <h2 className="font-display text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
+            Personalized portals for faculty and students.
+          </h2>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            Students register with their enrolled courses, academic year, and semester so faculty can deliver targeted, accommodation-calibrated examinations automatically.
           </p>
         </div>
+
+        <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 space-y-1.5">
+          <div className="font-bold text-white">Universal Access Guarantee</div>
+          <p>All accounts support full WCAG 2.0/2.2 keyboard navigation, high-contrast modes, and voice-to-text dictation.</p>
+        </div>
+      </aside>
+
+      {/* Right Form Column */}
+      <div className="lg:col-span-7 flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-soft border border-slate-200 dark:border-slate-800 p-7 sm:p-8 space-y-5">
+          <div className="space-y-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Create Examora Account</h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Join the accessible academic examination network
+            </p>
+          </div>
 
         {error && (
           <div
@@ -126,7 +151,7 @@ export const RegisterPage: React.FC = () => {
               aria-required="true"
               aria-invalid={!!error}
               aria-describedby={error ? 'register-error-alert' : undefined}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
               placeholder="e.g. Dr. Alex Mercer or Maya Patel"
             />
           </div>
@@ -147,7 +172,7 @@ export const RegisterPage: React.FC = () => {
               aria-required="true"
               aria-invalid={!!error}
               aria-describedby={error ? 'register-error-alert' : undefined}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
               placeholder="user@university.edu"
             />
           </div>
@@ -169,13 +194,13 @@ export const RegisterPage: React.FC = () => {
                 aria-required="true"
                 aria-invalid={!!error}
                 aria-describedby={error ? 'register-error-alert' : undefined}
-                className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                className="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                 placeholder="••••••••"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg focus:ring-2 focus:ring-teal-500"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-lg focus:ring-2 focus:ring-indigo-500"
                 aria-label={showPassword ? 'Hide entered characters' : 'Show entered characters'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
@@ -196,10 +221,10 @@ export const RegisterPage: React.FC = () => {
                 type="button"
                 aria-pressed={role === 'student'}
                 onClick={() => setRole('student')}
-                className={`py-3 px-4 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 focus:ring-2 focus:ring-teal-500 ${
+                className={`py-3 px-4 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 focus:ring-2 focus:ring-indigo-500 ${
                   role === 'student'
-                    ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200'
-                    : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <span>Student</span>
@@ -209,21 +234,21 @@ export const RegisterPage: React.FC = () => {
                 type="button"
                 aria-pressed={role === 'faculty'}
                 onClick={() => setRole('faculty')}
-                className={`py-3 px-4 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 focus:ring-2 focus:ring-teal-500 ${
+                className={`py-3 px-4 rounded-xl border text-sm font-bold flex flex-col items-center gap-1 focus:ring-2 focus:ring-indigo-500 ${
                   role === 'faculty'
-                    ? 'border-teal-600 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200'
-                    : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                    ? 'border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200'
+                    : 'border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <span>Faculty</span>
-                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">Author & validate</span>
+                <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400">Author &amp; validate</span>
               </button>
             </div>
           </div>
 
           {role === 'student' && (
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-3">
-              <span className="block text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+              <span className="block text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                 Academic Categorization (Course, Year &amp; Semester)
               </span>
 
@@ -278,7 +303,7 @@ export const RegisterPage: React.FC = () => {
                         onClick={() => toggleSuggestedCourse(course)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                           active
-                            ? 'bg-teal-600 text-white border-teal-600'
+                            ? 'bg-indigo-700 text-white border-indigo-700'
                             : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
                         }`}
                       >
@@ -318,7 +343,7 @@ export const RegisterPage: React.FC = () => {
                     {enrolledCourses.map((c) => (
                       <span
                         key={c}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-teal-100 dark:bg-teal-950 text-teal-900 dark:text-teal-200 rounded-md text-[11px] font-bold"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-100 dark:bg-indigo-950 text-indigo-900 dark:text-indigo-200 rounded-md text-[11px] font-bold"
                       >
                         {c}
                         <button
@@ -341,7 +366,7 @@ export const RegisterPage: React.FC = () => {
             id="btn-register-submit"
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-xl shadow-md transition-all focus:ring-4 focus:ring-teal-300 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-sm rounded-xl shadow-xs transition-all focus:ring-4 focus:ring-indigo-300 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? 'Creating Account...' : 'Complete Registration'}
           </button>
@@ -349,10 +374,11 @@ export const RegisterPage: React.FC = () => {
 
         <p className="text-center text-xs text-slate-600 dark:text-slate-400">
           Already registered?{' '}
-          <Link to="/login" className="text-teal-700 dark:text-teal-400 font-bold hover:underline">
+          <Link to="/login" className="text-indigo-700 dark:text-indigo-400 font-bold hover:underline">
             Sign in
           </Link>
         </p>
+        </div>
       </div>
     </div>
   );

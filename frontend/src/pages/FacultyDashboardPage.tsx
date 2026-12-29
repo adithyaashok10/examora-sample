@@ -276,7 +276,7 @@ export const FacultyDashboardPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-20 text-center" role="status" aria-live="polite">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-700 dark:text-slate-300">Loading Faculty Assessment Center...</p>
       </div>
     );
@@ -306,79 +306,79 @@ export const FacultyDashboardPage: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft">
         <div>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-            <LayoutDashboard className="w-8 h-8 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center gap-3 tracking-tight">
+            <LayoutDashboard className="w-7 h-7 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
             Faculty Examination Center
           </h1>
-          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
             Author, validate accessibility compliance, and publish inclusive university examinations.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
             onClick={() => setShowStudentDirectory(!showStudentDirectory)}
-            className="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300"
+            className="px-3.5 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 focus:ring-4 focus:ring-indigo-300"
             title="Categorize students by course/subject, year, and semester"
           >
-            <Users className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <Users className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
             <span>Student Categorization</span>
           </button>
 
           <button
             onClick={() => setShowMethodology(!showMethodology)}
-            className="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300"
+            className="px-3.5 py-2.5 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 focus:ring-4 focus:ring-indigo-300"
             title="Inspect Scoring Weights and WCAG Methodology"
           >
-            <Info className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <Info className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
             <span>Scoring Methodology</span>
           </button>
 
           <button
             onClick={handleRemediateAll}
             disabled={remediatingAll}
-            className="px-4 py-3 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 focus:ring-4 focus:ring-emerald-300 disabled:opacity-50"
+            className="px-4 py-2.5 bg-[#090D16] hover:bg-slate-800 text-white font-bold text-xs rounded-xl border border-slate-700 shadow-xs transition-all flex items-center gap-2 focus:ring-4 focus:ring-indigo-300 disabled:opacity-50"
             title="Remediate all courseware question papers with verified accessible representations"
           >
-            <Sparkles className={`w-4 h-4 ${remediatingAll ? 'animate-spin' : ''}`} aria-hidden="true" />
+            <Sparkles className={`w-4 h-4 text-emerald-400 ${remediatingAll ? 'animate-spin' : ''}`} aria-hidden="true" />
             <span>{remediatingAll ? 'Remediating...' : 'Remediate All Courseware'}</span>
           </button>
 
           <Link
             to="/faculty/exams/new"
             id="btn-create-exam"
-            className="px-5 py-3 bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs rounded-xl shadow-md transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300"
+            className="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 focus:ring-4 focus:ring-indigo-300"
           >
-            <Plus className="w-5 h-5" aria-hidden="true" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Create Examination</span>
           </Link>
         </div>
       </div>
 
       {/* Two-Dimension Evaluation Architecture Banner (Mandatory Requirement 8) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-teal-300 dark:border-teal-700 shadow-sm space-y-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-indigo-700 shadow-soft space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black uppercase tracking-wider text-teal-900 dark:text-teal-300 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
               Dimension A: Courseware Content Score
             </span>
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-200/60 dark:bg-teal-900/60 text-teal-900 dark:text-teal-200">
+            <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200">
               Deterministic Rules
             </span>
           </div>
           <div className="flex items-baseline gap-3">
-            <span className="text-4xl font-black text-slate-900 dark:text-white">{avgScore}%</span>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300">Courseware Repository Average (Target &ge;90%)</span>
+            <span className="font-display text-4xl font-extrabold text-slate-900 dark:text-white tabular-nums">{avgScore}%</span>
+            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Courseware Repository Average (Target &ge;90%)</span>
           </div>
           <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
             Evaluates uploaded question papers: image alternative text (20%), heading hierarchy (15%), color contrast (15%), LaTeX mathematics (15%), table structures (10%), choice inputs (10%), readability (10%), and links (5%).
           </p>
         </div>
 
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-800 dark:to-slate-800/90 border-2 border-indigo-300 dark:border-indigo-700 shadow-sm space-y-3">
+        <div className="p-6 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-slate-800 dark:to-slate-800/90 border border-indigo-200 dark:border-indigo-700 shadow-soft space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-black uppercase tracking-wider text-indigo-900 dark:text-indigo-300 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
@@ -402,12 +402,12 @@ export const FacultyDashboardPage: React.FC = () => {
       {showStudentDirectory && (
         <section
           aria-labelledby="student-categorization-title"
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border-2 border-teal-500 dark:border-teal-400 shadow-lg space-y-4 animate-fadeIn"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-600 dark:border-indigo-500 shadow-elevated space-y-4 animate-fadeIn"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-700 pb-3">
             <div>
               <h2 id="student-categorization-title" className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <Users className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <Users className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                 <span>Student Course, Year &amp; Semester Categorization</span>
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -521,12 +521,12 @@ export const FacultyDashboardPage: React.FC = () => {
                               onChange={(e) => setEditCoursesText(e.target.value)}
                               placeholder="Comma-separated courses (e.g. Computer Science, Physics)"
                               aria-label={`Courses for ${stu.full_name}`}
-                              className="w-full px-2.5 py-1 rounded-lg border border-teal-400 bg-white dark:bg-slate-900"
+                              className="w-full px-2.5 py-1 rounded-lg border border-indigo-400 bg-white dark:bg-slate-900"
                             />
                           ) : stu.enrolled_courses && stu.enrolled_courses.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
                               {stu.enrolled_courses.map((c) => (
-                                <span key={c} className="px-2 py-0.5 rounded-md bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-800 font-bold">
+                                <span key={c} className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 font-bold">
                                   {c}
                                 </span>
                               ))}
@@ -554,7 +554,7 @@ export const FacultyDashboardPage: React.FC = () => {
                                 type="button"
                                 onClick={() => handleSaveStudentCategorization(stu.id)}
                                 disabled={savingStudentCat}
-                                className="px-2.5 py-1 bg-teal-600 text-white rounded-lg font-bold flex items-center gap-1"
+                                className="px-2.5 py-1 bg-indigo-700 text-white rounded-lg font-bold flex items-center gap-1"
                               >
                                 <Save className="w-3 h-3" /> Save
                               </button>
@@ -590,11 +590,11 @@ export const FacultyDashboardPage: React.FC = () => {
       {showMethodology && (
         <section
           aria-labelledby="methodology-title"
-          className="p-6 rounded-3xl bg-white dark:bg-slate-800 border-2 border-teal-500 dark:border-teal-400 shadow-lg space-y-4 animate-fadeIn"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-600 dark:border-indigo-500 shadow-elevated space-y-4 animate-fadeIn"
         >
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-3">
             <h2 id="methodology-title" className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Info className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <Info className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               Transparent Accessibility Scoring Methodology
             </h2>
             <button
@@ -678,15 +678,15 @@ export const FacultyDashboardPage: React.FC = () => {
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Pending faculty validation</div>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">Average Content Score</span>
-          <div className="font-display text-3xl font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{avgScore}%</div>
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-indigo-600 shadow-soft space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Average Content Score</span>
+          <div className="font-display text-3xl font-extrabold text-indigo-700 dark:text-indigo-400 tabular-nums">{avgScore}%</div>
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">{avgScore >= 90 ? 'Target achieved (≥90%)' : 'Remediation advised (<90%)'}</div>
         </div>
       </div>
 
       {/* Examination Management Table with Multi-Status Filtering */}
-      <div className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden space-y-0">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden space-y-0">
         <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -703,9 +703,9 @@ export const FacultyDashboardPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleToggleSelectAllVisible}
-                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5 focus:ring-2 focus:ring-teal-400"
+                className="px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all flex items-center gap-1.5 focus:ring-2 focus:ring-indigo-400"
               >
-                <CheckSquare className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <CheckSquare className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                 <span>{allVisibleSelected ? 'Deselect All' : `Select All (${filteredExams.length})`}</span>
               </button>
             )}
@@ -723,7 +723,7 @@ export const FacultyDashboardPage: React.FC = () => {
                   aria-pressed={activeFilter === f.id}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                     activeFilter === f.id
-                      ? 'bg-teal-600 text-white shadow-sm'
+                      ? 'bg-indigo-700 text-white shadow-sm'
                       : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
                   }`}
                 >
@@ -739,17 +739,17 @@ export const FacultyDashboardPage: React.FC = () => {
           <div
             role="region"
             aria-label="Bulk examination actions"
-            className="px-6 py-3.5 bg-teal-50/90 dark:bg-teal-950/40 border-b border-teal-200 dark:border-teal-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+            className="px-6 py-3.5 bg-indigo-50/90 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
           >
             <div className="flex items-center gap-3 flex-wrap text-xs">
-              <span className="font-extrabold text-teal-900 dark:text-teal-200">
+              <span className="font-extrabold text-indigo-900 dark:text-indigo-200">
                 {selectedExamIds.length} examination{selectedExamIds.length === 1 ? '' : 's'} selected
               </span>
               {!allVisibleSelected && filteredExams.length > 0 && (
                 <button
                   type="button"
                   onClick={handleSelectAllFiltered}
-                  className="font-bold text-teal-700 dark:text-teal-300 underline hover:no-underline"
+                  className="font-bold text-indigo-700 dark:text-indigo-300 underline hover:no-underline"
                 >
                   Select all {filteredExams.length} visible
                 </button>
@@ -833,7 +833,7 @@ export const FacultyDashboardPage: React.FC = () => {
                       checked={allVisibleSelected}
                       onChange={handleToggleSelectAllVisible}
                       aria-label="Select all visible examinations"
-                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                     />
                   </th>
                   <th scope="col" className="px-4 py-4">Title & Subject</th>
@@ -851,7 +851,7 @@ export const FacultyDashboardPage: React.FC = () => {
                     key={exam.id}
                     className={`transition-colors ${
                       isSelected
-                        ? 'bg-teal-50/60 dark:bg-teal-950/25 hover:bg-teal-50 dark:hover:bg-teal-950/35'
+                        ? 'bg-indigo-50/60 dark:bg-indigo-950/25 hover:bg-indigo-50 dark:hover:bg-indigo-950/35'
                         : 'hover:bg-slate-50 dark:hover:bg-slate-700/50'
                     }`}
                   >
@@ -861,7 +861,7 @@ export const FacultyDashboardPage: React.FC = () => {
                         checked={isSelected}
                         onChange={() => toggleSelectExam(exam.id)}
                         aria-label={`Select ${exam.title}`}
-                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-teal-600 focus:ring-2 focus:ring-teal-500 cursor-pointer"
+                        className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-indigo-700 focus:ring-2 focus:ring-indigo-500 cursor-pointer"
                       />
                     </td>
                     <td className="px-4 py-4">
@@ -908,7 +908,7 @@ export const FacultyDashboardPage: React.FC = () => {
                               (exam.accessibility_score || 0) >= 90
                                 ? 'bg-emerald-500'
                                 : (exam.accessibility_score || 0) >= 80
-                                ? 'bg-teal-500'
+                                ? 'bg-indigo-600'
                                 : (exam.accessibility_score || 0) >= 50
                                 ? 'bg-amber-500'
                                 : 'bg-rose-500'
@@ -935,7 +935,7 @@ export const FacultyDashboardPage: React.FC = () => {
                           <button
                             onClick={() => handleRemediateSingle(exam.id)}
                             disabled={remediatingExamId === exam.id}
-                            className="px-2.5 py-1.5 bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm focus:ring-2 focus:ring-teal-400 disabled:opacity-50"
+                            className="px-2.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm focus:ring-2 focus:ring-indigo-400 disabled:opacity-50"
                             title={`Apply Auto-Remediation to ${exam.title}`}
                           >
                             <Sparkles className={`w-3.5 h-3.5 ${remediatingExamId === exam.id ? 'animate-spin' : ''}`} aria-hidden="true" />
@@ -953,7 +953,7 @@ export const FacultyDashboardPage: React.FC = () => {
 
                         <Link
                           to={`/faculty/exams/${exam.id}/review`}
-                          className="px-2.5 py-1.5 bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100 text-teal-800 dark:text-teal-200 rounded-lg text-xs font-bold border border-teal-200 dark:border-teal-800 flex items-center gap-1 focus:ring-2 focus:ring-teal-400"
+                          className="px-2.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 text-indigo-800 dark:text-indigo-200 rounded-lg text-xs font-bold border border-indigo-200 dark:border-indigo-800 flex items-center gap-1 focus:ring-2 focus:ring-indigo-400"
                           title={`Review Accessibility for ${exam.title}`}
                         >
                           <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -971,7 +971,7 @@ export const FacultyDashboardPage: React.FC = () => {
 
                         <Link
                           to={`/faculty/exams/${exam.id}/edit`}
-                          className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 focus:ring-2 focus:ring-teal-400"
+                          className="p-1.5 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 focus:ring-2 focus:ring-indigo-400"
                           title={`Edit ${exam.title}`}
                           aria-label={`Edit ${exam.title}`}
                         >

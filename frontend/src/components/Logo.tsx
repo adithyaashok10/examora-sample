@@ -34,7 +34,7 @@ export const Logo: React.FC<LogoProps> = ({
           <span className="leading-none text-xl font-black text-slate-900 dark:text-white tracking-tight">
             EXAMORA
           </span>
-          <span className="text-[10px] text-teal-600 dark:text-teal-400 font-bold tracking-wider">
+          <span className="text-[10px] text-indigo-700 dark:text-indigo-400 font-bold tracking-wider">
             ACCESSIBLE ASSESSMENTS
           </span>
         </div>

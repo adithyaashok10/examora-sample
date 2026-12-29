@@ -221,7 +221,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-24 text-center">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-600 dark:text-slate-400">Loading Student-View Preview...</p>
       </div>
     );
@@ -327,14 +327,14 @@ export const FacultyExamPreviewPage: React.FC = () => {
       <div>
         <Link
           to={`/faculty/exams/${examId}/review`}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-teal-600 mb-2"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-700 dark:hover:text-indigo-400 mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Accessibility Review
         </Link>
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-              <Eye className="w-8 h-8 text-teal-600" />
+            <h1 className="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+              <Eye className="w-8 h-8 text-indigo-700 dark:text-indigo-400" />
               Student-View Accessibility Preview
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -351,7 +351,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
             </Link>
             <Link
               to={`/faculty/exams/${examId}/review`}
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow-sm"
+              className="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm"
             >
               Audit Report
             </Link>
@@ -360,10 +360,10 @@ export const FacultyExamPreviewPage: React.FC = () => {
       </div>
 
       {/* Mandatory Simulated Preview Disclaimer (Requirement 9 & 13) */}
-      <div role="region" aria-label="Simulated Preview Notice" className="p-4 bg-teal-50/80 dark:bg-teal-950/40 border border-teal-300 dark:border-teal-800 rounded-2xl flex items-start gap-3 text-teal-900 dark:text-teal-200 text-xs">
-        <Compass className="w-5 h-5 text-teal-600 shrink-0 mt-0.5" />
+      <div role="region" aria-label="Simulated Preview Notice" className="p-4 bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-800 rounded-2xl flex items-start gap-3 text-indigo-900 dark:text-indigo-200 text-xs">
+        <Compass className="w-5 h-5 text-indigo-700 dark:text-indigo-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-extrabold uppercase tracking-wider text-[11px] text-teal-700 dark:text-teal-300">
+          <p className="font-extrabold uppercase tracking-wider text-[11px] text-indigo-800 dark:text-indigo-300">
             Simulated Accessibility Preview Engine
           </p>
           <p>
@@ -405,7 +405,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
           <button
             onClick={() => setPreviewMode('color_blind')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all ${previewMode === 'color_blind'
-              ? 'bg-teal-600 text-white shadow-md'
+              ? 'bg-indigo-700 text-white shadow-md'
               : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
               }`}
           >
@@ -497,7 +497,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
                 if (!next && previewVoiceListening) voiceRecognitionService.stop();
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border ${previewVoiceToText
-                ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 text-teal-800 dark:text-teal-200'
+                ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-600 text-indigo-900 dark:text-indigo-200'
                 : 'bg-slate-100 dark:bg-slate-700 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'
                 }`}
             >
@@ -534,14 +534,14 @@ export const FacultyExamPreviewPage: React.FC = () => {
           style={getColorBlindFilterStyle()}
         >
           {questions.length === 0 ? (
-            <div className="p-12 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700">
+            <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800">
               <p className="text-sm font-bold text-slate-500">No questions found in this examination.</p>
             </div>
           ) : (
             <div
-              className={`p-8 rounded-3xl border shadow-sm transition-all ${previewMode === 'low_vision'
+              className={`p-8 rounded-2xl border shadow-soft transition-all ${previewMode === 'low_vision'
                 ? getLowVisionClasses()
-                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white'
                 }`}
               style={{
                 fontSize: previewMode === 'low_vision' ? `${fontScale}%` : '100%',
@@ -551,7 +551,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
               {/* Question Header & Points */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700/50 mb-6">
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1 bg-teal-500/10 text-teal-600 dark:text-teal-400 font-black text-xs uppercase tracking-wider rounded-lg">
+                  <span className="px-3 py-1 bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 font-black text-xs uppercase tracking-wider rounded-lg">
                     Question {activeQuestion?.question_number} of {questions.length}
                   </span>
                   <span className="text-xs font-bold text-slate-400 capitalize">
@@ -610,7 +610,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
 
                 {/* Diagram Description */}
                 {activeQuestion?.diagram_description && (
-                  <div className="p-3 bg-teal-50 dark:bg-teal-950/40 rounded-xl border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200">
+                  <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-xl border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-900 dark:text-indigo-200">
                     <strong>Diagram Structured Overview:</strong> {activeQuestion.diagram_description}
                   </div>
                 )}
@@ -669,7 +669,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
                               [activeQuestion.id]: { ...prev[activeQuestion.id], selectedLabel: opt.option_label },
                             }))
                           }
-                          className="mt-1 text-teal-600 focus:ring-teal-500"
+                          className="mt-1 text-indigo-700 focus:ring-indigo-500"
                         />
                         <div className="flex-1">
                           <span className="font-black mr-2">Option {opt.option_label}:</span>
@@ -694,7 +694,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
                             onClick={togglePreviewVoiceDictation}
                             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${previewVoiceListening
                               ? 'bg-rose-600 text-white animate-pulse'
-                              : 'bg-teal-600 hover:bg-teal-500 text-white'
+                              : 'bg-indigo-700 hover:bg-indigo-800 text-white'
                               }`}
                           >
                             {previewVoiceListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -757,7 +757,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
                 <button
                   onClick={() => setActiveQuestionIdx((prev) => Math.min(questions.length - 1, prev + 1))}
                   disabled={activeQuestionIdx === questions.length - 1}
-                  className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold disabled:opacity-40"
+                  className="px-4 py-2 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl text-xs font-bold disabled:opacity-40"
                 >
                   Next Question &rarr;
                 </button>
@@ -769,7 +769,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
         {/* Right Col: Inspection Side Panel & Acoustic Transcript */}
         <div className="space-y-6">
           {/* Question Jump Palette */}
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-3">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">
               Question Navigator ({questions.length})
             </h2>
@@ -779,7 +779,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
                   key={q.id}
                   onClick={() => setActiveQuestionIdx(idx)}
                   className={`p-2.5 rounded-xl text-xs font-black transition-all ${idx === activeQuestionIdx
-                    ? 'bg-teal-600 text-white shadow-md'
+                    ? 'bg-indigo-700 text-white shadow-md'
                     : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
                     }`}
                 >
@@ -790,7 +790,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
           </div>
 
           {/* Screen Reader Phonetic Transcript Card */}
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
                 <Volume2 className="w-4 h-4" />
@@ -832,7 +832,7 @@ export const FacultyExamPreviewPage: React.FC = () => {
           </div>
 
           {/* Accessibility Verification Checklist */}
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-3">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">
               Faculty Inspection Checklist
             </h2>

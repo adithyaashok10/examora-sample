@@ -455,10 +455,10 @@ export const FacultyExamEditorPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
             Faculty Examination Studio
           </span>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 dark:text-white mt-1">
+          <h1 className="font-display text-2xl md:text-3xl font-black tracking-tight text-slate-900 dark:text-white mt-1">
             {examId === 'new' ? 'Create Examination Paper' : `Edit: ${title || 'Untitled Exam'}`}
           </h1>
         </div>
@@ -491,9 +491,9 @@ export const FacultyExamEditorPage: React.FC = () => {
       )}
 
       {/* Basic Settings Section */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <FileText className="w-5 h-5 text-teal-600" />
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
+        <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <FileText className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
           <span>Examination Metadata & Rules</span>
         </h2>
 
@@ -507,7 +507,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Midterm Examination: Data Structures & Algorithms"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
           </div>
 
@@ -520,7 +520,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. CS-204"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
           </div>
 
@@ -532,7 +532,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               type="number"
               value={duration}
               onChange={(e) => setDuration(parseInt(e.target.value) || 60)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
           </div>
 
@@ -546,7 +546,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               min={1}
               value={totalMarks}
               onChange={(e) => setTotalMarks(parseFloat(e.target.value) || 100)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
           </div>
 
@@ -562,7 +562,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   aria-pressed={passMode === 'marks'}
                   className={`px-2.5 py-1 transition-colors ${
                     passMode === 'marks'
-                      ? 'bg-teal-600 text-white'
+                      ? 'bg-indigo-700 text-white'
                       : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -574,7 +574,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   aria-pressed={passMode === 'grade'}
                   className={`px-2.5 py-1 transition-colors ${
                     passMode === 'grade'
-                      ? 'bg-teal-600 text-white'
+                      ? 'bg-indigo-700 text-white'
                       : 'bg-slate-50 dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -594,7 +594,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   step="0.5"
                   value={passingMarks}
                   onChange={(e) => setPassingMarks(Math.max(0, parseFloat(e.target.value) || 0))}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
                   Students need at least <strong>{passingMarks}</strong> / {totalMarks} marks ({totalMarks > 0 ? Math.round((passingMarks / totalMarks) * 100) : 0}%) to pass.
@@ -607,7 +607,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   aria-label="Minimum Passing Grade"
                   value={passGrade}
                   onChange={(e) => setPassGrade(e.target.value as 'A' | 'B' | 'C' | 'D')}
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                 >
                   <option value="A">Grade A (80% and above)</option>
                   <option value="B">Grade B (60% and above)</option>
@@ -632,7 +632,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               max={100}
               value={maxAttempts}
               onChange={(e) => setMaxAttempts(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
             <p className="text-[11px] text-slate-500 mt-1">
               Each student can attend this examination up to <strong>{maxAttempts}</strong> {maxAttempts === 1 ? 'time' : 'times'}.
@@ -642,7 +642,7 @@ export const FacultyExamEditorPage: React.FC = () => {
           <div className="md:col-span-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-teal-700 dark:text-teal-300 flex items-center gap-1.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                   <Users className="w-4 h-4" aria-hidden="true" />
                   <span>Target Student Audience (Course, Year &amp; Semester Restriction)</span>
                 </h3>
@@ -655,7 +655,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   type="checkbox"
                   checked={restrictByEnrollment}
                   onChange={(e) => setRestrictByEnrollment(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-2 focus:ring-teal-500"
+                  className="w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-2 focus:ring-indigo-500"
                 />
                 <span>Restrict to Course/Subject Students Only</span>
               </label>
@@ -672,7 +672,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   value={targetCourse}
                   onChange={(e) => setTargetCourse(e.target.value)}
                   placeholder={subject ? `Defaults to: ${subject}` : 'e.g. Computer Science'}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none"
                 />
               </div>
 
@@ -684,7 +684,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   id="exam-target-year"
                   value={targetYear}
                   onChange={(e) => setTargetYear(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none"
                 >
                   <option value="">All Years / Classes</option>
                   {ACADEMIC_YEARS.map((y) => (
@@ -701,7 +701,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   id="exam-target-semester"
                   value={targetSemester}
                   onChange={(e) => setTargetSemester(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs font-semibold focus:ring-2 focus:ring-indigo-400 focus:outline-none"
                 >
                   <option value="">All Semesters</option>
                   {SEMESTERS.map((s) => (
@@ -712,7 +712,7 @@ export const FacultyExamEditorPage: React.FC = () => {
             </div>
 
             <div className="p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-700 dark:text-slate-300 flex flex-wrap items-center gap-2">
-              <strong className="text-teal-700 dark:text-teal-300">
+              <strong className="text-indigo-700 dark:text-indigo-300">
                 Matching Students ({eligibleStudents.length}):
               </strong>
               {eligibleStudents.length > 0 ? (
@@ -737,7 +737,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Instructions for students regarding allowed materials, calculators, and accommodations..."
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
             />
           </div>
         </div>
@@ -746,9 +746,9 @@ export const FacultyExamEditorPage: React.FC = () => {
           <button
             onClick={handleSaveExamDetails}
             disabled={loading}
-            className="px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center gap-2"
+            className="px-6 py-2.5 bg-obsidian hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow-sm transition-all flex items-center gap-2"
           >
-            <Save className="w-4 h-4 text-teal-400" />
+            <Save className="w-4 h-4 text-indigo-400" />
             <span>{examId === 'new' ? 'Save & Continue to Questions' : 'Update Details'}</span>
           </button>
         </div>
@@ -756,11 +756,11 @@ export const FacultyExamEditorPage: React.FC = () => {
 
       {/* Advanced Image-Based & Document Upload Section */}
       {examId && examId !== 'new' && (
-        <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Upload className="w-5 h-5 text-teal-600" />
+              <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <Upload className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
                 <span>Upload Question Paper (Hybrid Text + Image + Scanned PDF OCR)</span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -796,12 +796,12 @@ export const FacultyExamEditorPage: React.FC = () => {
               type="file"
               accept=".pdf,.docx"
               onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-              className="text-sm file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100"
+              className="text-sm file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
             />
             <button
               onClick={handleFileUpload}
               disabled={!uploadFile || uploading}
-              className="px-5 py-2.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl shadow-sm disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold rounded-xl shadow-sm disabled:opacity-50 flex items-center gap-2"
             >
               {uploading ? (
                 <>
@@ -821,11 +821,11 @@ export const FacultyExamEditorPage: React.FC = () => {
           {extractedInfo && (
             <div className="mt-6 pt-6 border-t border-slate-200 dark:border-slate-700 space-y-5">
               {/* Status Header Banner */}
-              <div className="p-4 bg-teal-50/70 dark:bg-teal-950/40 rounded-2xl border border-teal-200 dark:border-teal-800 space-y-3">
+              <div className="p-4 bg-indigo-50/70 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200 dark:border-indigo-800 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-black text-teal-950 dark:text-teal-200 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                    <h3 className="text-sm font-black text-indigo-950 dark:text-indigo-200 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                       <span>Document Extraction Status: {extractedInfo.extraction_status?.toUpperCase() || 'COMPLETED'}</span>
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -841,7 +841,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                       onClick={() => setSplitView(!splitView)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all ${
                         splitView
-                          ? 'bg-teal-700 text-white border-teal-700'
+                          ? 'bg-indigo-700 text-white border-indigo-700'
                           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700'
                       }`}
                       title="Toggle Side-by-Side Dual Panel Workspace"
@@ -856,7 +856,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                       className="px-3.5 py-1.5 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 text-xs font-bold rounded-xl shadow-sm flex items-center gap-1.5 disabled:opacity-50"
                       title="Save your edited descriptions and verification status before importing"
                     >
-                      <Save className="w-3.5 h-3.5 text-teal-600" />
+                      <Save className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />
                       <span>{savingDraftEdits ? 'Saving...' : 'Save Draft Edits'}</span>
                     </button>
                     <button
@@ -869,7 +869,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                     <button
                       onClick={() => handleConfirmImport(true)}
                       disabled={applyingImport}
-                      className="px-4 py-1.5 bg-teal-700 hover:bg-teal-600 text-white text-xs font-black rounded-xl shadow-sm flex items-center gap-1.5"
+                      className="px-4 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-black rounded-xl shadow-sm flex items-center gap-1.5"
                     >
                       <FileCheck className="w-3.5 h-3.5" />
                       <span>Import Verified Only ({extractedInfo.questions?.filter((q: any) => q.is_verified).length || 0})</span>
@@ -877,7 +877,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                     <button
                       onClick={() => handleConfirmImport(false)}
                       disabled={applyingImport}
-                      className="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-teal-300 text-xs font-bold rounded-xl shadow-sm"
+                      className="px-4 py-1.5 bg-obsidian hover:bg-slate-800 text-indigo-300 text-xs font-bold rounded-xl shadow-sm"
                     >
                       <span>Import All ({extractedInfo.total_questions})</span>
                     </button>
@@ -891,7 +891,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                 </div>
 
                 {/* Metrics Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 pt-2 border-t border-teal-200/60 dark:border-teal-800/60 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2 pt-2 border-t border-indigo-200/60 dark:border-indigo-800/60 text-center">
                   <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Pages</span>
                     <span className="text-base font-black text-slate-800 dark:text-slate-100">{extractedInfo.total_pages || 1}</span>
@@ -920,7 +920,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   </div>
                   <div className="p-2 bg-white/70 dark:bg-slate-900/60 rounded-xl">
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Confidence</span>
-                    <span className="text-base font-black text-teal-600">
+                    <span className="text-base font-black text-indigo-700 dark:text-indigo-400">
                       {Math.round((extractedInfo.confidence_score || 0.88) * 100)}%
                     </span>
                   </div>
@@ -944,7 +944,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleAdoptMetadata}
-                        className="px-2.5 py-1 text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:text-teal-300 rounded-lg flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-bold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 rounded-lg flex items-center gap-1"
                         title="Copy detected metadata into exam title, subject, duration & marks"
                       >
                         <Save className="w-3 h-3" /> Adopt to Exam Details
@@ -1033,10 +1033,10 @@ export const FacultyExamEditorPage: React.FC = () => {
               <div className={`grid gap-6 items-start ${splitView ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1'}`}>
                 {/* Left Panel: Interactive PDF Page Viewer */}
                 {splitView && uploadedDocId && (
-                  <div className="lg:col-span-5 sticky top-4 space-y-3 p-4 bg-slate-900 text-white rounded-3xl border border-slate-800 shadow-xl">
+                  <div className="lg:col-span-5 sticky top-4 space-y-3 p-4 bg-obsidian text-white rounded-2xl border border-slate-800 shadow-elevated">
                     <div className="flex items-center justify-between pb-3 border-b border-slate-800">
                       <div className="flex items-center gap-2">
-                        <FileText className="w-4 h-4 text-teal-400" />
+                        <FileText className="w-4 h-4 text-indigo-400" />
                         <h4 className="text-xs font-bold text-white">
                           Document Preview
                         </h4>
@@ -1074,7 +1074,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                       >
                         <ChevronLeft className="w-3 h-3" /> Prev
                       </button>
-                      <span className="font-bold text-teal-400 text-xs">
+                      <span className="font-bold text-indigo-400 text-xs">
                         Page {selectedPreviewPage} of {extractedInfo.total_pages || 1}
                       </span>
                       <button
@@ -1096,7 +1096,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                           onClick={() => setSelectedPreviewPage(pNum)}
                           className={`w-7 h-7 rounded-lg text-xs font-bold transition-all flex items-center justify-center ${
                             selectedPreviewPage === pNum
-                              ? 'bg-teal-500 text-slate-950 shadow-sm'
+                              ? 'bg-indigo-600 text-white shadow-sm'
                               : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
                           }`}
                         >
@@ -1130,7 +1130,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                             <a
                               key={i}
                               href={`#q-extracted-${q.question_number}`}
-                              className="px-2 py-0.5 bg-slate-800 hover:bg-teal-900/50 text-teal-300 font-mono text-[10px] font-bold rounded border border-slate-700"
+                              className="px-2 py-0.5 bg-slate-800 hover:bg-indigo-900/50 text-indigo-300 font-mono text-[10px] font-bold rounded border border-slate-700"
                             >
                               Q{q.question_number} ({q.marks}M)
                             </a>
@@ -1162,7 +1162,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                         {/* Card Header */}
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2.5 py-1 bg-slate-900 text-teal-400 font-mono text-xs font-bold rounded-lg">
+                            <span className="px-2.5 py-1 bg-obsidian text-indigo-400 font-mono text-xs font-bold rounded-lg">
                               Q{eq.question_number}
                             </span>
 
@@ -1207,7 +1207,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                               </span>
                             )}
                             {eq.pages && eq.pages.length > 1 && (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+                              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                                 Pages {eq.pages.join(', ')}
                               </span>
                             )}
@@ -1301,13 +1301,13 @@ export const FacultyExamEditorPage: React.FC = () => {
                           <div className="space-y-2 p-3 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700">
                             <div className="flex items-center justify-between">
                               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                                <BookOpen className="w-3.5 h-3.5 text-teal-600" />
+                                <BookOpen className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" />
                                 <span>Subquestions / Multi-part Structure ({eq.subquestions?.length || 0})</span>
                               </span>
                               <button
                                 type="button"
                                 onClick={() => handleAddExtractedSubquestion(idx)}
-                                className="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1"
+                                className="text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1"
                               >
                                 <Plus className="w-3 h-3" /> Add Subquestion
                               </button>
@@ -1364,7 +1364,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleAddExtractedOption(idx)}
-                                className="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1"
+                                className="text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1"
                               >
                                 <Plus className="w-3 h-3" /> Add Option
                               </button>
@@ -1501,7 +1501,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                                         <button
                                           type="button"
                                           onClick={() => handleAppendColorInfoToAlt(idx)}
-                                          className="text-[10px] font-bold text-teal-700 dark:text-teal-300 underline hover:no-underline"
+                                          className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 underline hover:no-underline"
                                         >
                                           + Include colors in description
                                         </button>
@@ -1538,7 +1538,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                                   <div>
                                     <label
                                       htmlFor={`extracted-alt-${idx}`}
-                                      className="block text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-0.5"
+                                      className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-0.5"
                                     >
                                       Image Description for Blind &amp; Low-Vision Students (Includes Colors):
                                     </label>
@@ -1548,7 +1548,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                                       value={altValue}
                                       onChange={(e) => handleUpdateExtractedQuestion(idx, 'image_alt_text', e.target.value)}
                                       placeholder="Describe what the image shows, visible labels, and all colors used..."
-                                      className="w-full px-3 py-1.5 rounded-lg border border-teal-300 dark:border-teal-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100"
+                                      className="w-full px-3 py-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100"
                                     />
                                   </div>
 
@@ -1648,10 +1648,10 @@ export const FacultyExamEditorPage: React.FC = () => {
           aria-labelledby="pdf-preview-modal-title"
           className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
             <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-teal-600" />
+                <FileText className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
                 <h3 id="pdf-preview-modal-title" className="text-sm font-bold text-slate-900 dark:text-white">
                   Original Document Preview &mdash; Page {previewModal.pageNum}
                 </h3>
@@ -1687,9 +1687,9 @@ export const FacultyExamEditorPage: React.FC = () => {
 
       {/* Question Authoring Section */}
       {examId && examId !== 'new' && (
-        <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Plus className="w-5 h-5 text-teal-600" />
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Plus className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
             <span>Add Question</span>
           </h2>
 
@@ -1705,7 +1705,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   onChange={(e) => setQText(e.target.value)}
                   required
                   placeholder="State the academic question clearly..."
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                 />
               </div>
 
@@ -1717,7 +1717,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   <select
                     value={qType}
                     onChange={(e) => setQType(e.target.value as QuestionType)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                   >
                     <option value="mcq">Multiple Choice (MCQ)</option>
                     <option value="descriptive">Descriptive / Essay</option>
@@ -1737,7 +1737,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                     step="0.5"
                     value={qMarks}
                     onChange={(e) => setQMarks(parseFloat(e.target.value) || 1)}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-sm font-semibold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                   />
                 </div>
               </div>
@@ -1753,7 +1753,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                 value={qLatex}
                 onChange={(e) => setQLatex(e.target.value)}
                 placeholder="e.g. \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} or T(n) = 2T(n/2) + O(n)"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
               />
               {qLatex && (
                 <div className="p-3 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 text-center">
@@ -1779,7 +1779,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1">
+                <label className="block text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 mb-1">
                   Image Alternative Text (Required for WCAG 1.1.1)
                 </label>
                 <input
@@ -1787,7 +1787,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   value={qImageAlt}
                   onChange={(e) => setQImageAlt(e.target.value)}
                   placeholder="Describe diagram or figure content for blind students"
-                  className="w-full px-4 py-2.5 rounded-xl border border-teal-300 dark:border-teal-700 bg-white dark:bg-slate-900 text-sm"
+                  className="w-full px-4 py-2.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 text-sm"
                 />
               </div>
             </div>
@@ -1802,7 +1802,7 @@ export const FacultyExamEditorPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAddOption}
-                    className="text-xs font-bold text-teal-600 hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Option
                   </button>
@@ -1847,7 +1847,7 @@ export const FacultyExamEditorPage: React.FC = () => {
             <div className="flex justify-end pt-2">
               <button
                 type="submit"
-                className="px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center gap-2"
+                className="px-6 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
                 <span>Save Question to Paper</span>
@@ -1859,8 +1859,8 @@ export const FacultyExamEditorPage: React.FC = () => {
 
       {/* Existing Questions List */}
       {questions.length > 0 && (
-        <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+        <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white">
             Questions in Examination ({questions.length})
           </h2>
 
@@ -1869,7 +1869,7 @@ export const FacultyExamEditorPage: React.FC = () => {
               <div key={q.id} className="py-4 flex items-start justify-between gap-4">
                 <div className="space-y-1.5 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-black text-xs text-teal-600">Q{idx + 1}.</span>
+                    <span className="font-black text-xs text-indigo-700 dark:text-indigo-400">Q{idx + 1}.</span>
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       [{q.question_type}] &bull; {q.marks} Marks
                     </span>

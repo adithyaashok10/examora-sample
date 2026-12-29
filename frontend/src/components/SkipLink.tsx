@@ -16,7 +16,7 @@ export const SkipLink: React.FC = () => {
     <a
       href="#main-content"
       onClick={handleSkipToMain}
-      className="skip-link focus:ring-4 focus:ring-teal-400 focus:outline-none"
+      className="skip-link focus:ring-4 focus:ring-indigo-500 focus:outline-none"
     >
       Skip to main content (Press Enter)
     </a>

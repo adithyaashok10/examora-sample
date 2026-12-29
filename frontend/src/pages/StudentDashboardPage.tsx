@@ -58,7 +58,7 @@ export const StudentDashboardPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-20 text-center" role="status" aria-live="polite">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-700 dark:text-slate-300">Loading student assessment workspace...</p>
       </div>
     );
@@ -67,24 +67,24 @@ export const StudentDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Student Welcome Header & Active Accommodations Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-800 space-y-4">
+      <div className="bg-[#090D16] rounded-2xl p-6 sm:p-8 text-white shadow-elevated border border-slate-800 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-teal-300 text-xs font-bold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-1">
               <GraduationCap className="w-4 h-4" aria-hidden="true" />
               <span>Student Assessment Center</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
               Welcome back, {user?.full_name || 'Student'}
             </h1>
-            <p className="text-slate-200 text-sm mt-1 max-w-2xl">
+            <p className="text-slate-300 text-sm mt-1 max-w-2xl">
               Your examination workspace is automatically calibrated according to your registered accessibility profile.
             </p>
           </div>
 
           <Link
             to="/student/profile"
-            className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-teal-300 border border-teal-400/40 rounded-xl text-xs font-bold transition-all flex items-center gap-2 self-start md:self-auto backdrop-blur-sm focus:ring-2 focus:ring-teal-400"
+            className="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 self-start md:self-auto focus:ring-2 focus:ring-indigo-400"
           >
             <Sliders className="w-4 h-4" aria-hidden="true" />
             <span>Customize Accommodations</span>
@@ -92,10 +92,10 @@ export const StudentDashboardPage: React.FC = () => {
         </div>
 
         {/* Accommodation Status Chips */}
-        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-bold text-slate-200">Active Accommodations:</span>
-          <span className="px-3 py-1 bg-teal-500/20 text-teal-300 rounded-full font-semibold border border-teal-500/30 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+        <div className="pt-4 border-t border-slate-800 flex flex-wrap items-center gap-2.5 text-xs">
+          <span className="font-bold text-slate-300">Active Accommodations:</span>
+          <span className="px-3 py-1 bg-indigo-950 text-indigo-200 rounded-lg font-semibold border border-indigo-800 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
             {getCategoryLabel()}
           </span>
           <span className="px-2.5 py-0.5 bg-white/15 text-slate-100 rounded-lg font-medium">
@@ -133,9 +133,9 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Available Examinations: ${availableExams.length}. Ready for student attempts.`}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-indigo-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
         >
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
             Available Examinations
           </span>
           <div className="font-display text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
@@ -148,7 +148,7 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Examinations Completed: ${completedCount}. Submissions evaluated.`}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-slate-500 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-slate-500 shadow-soft space-y-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             Examinations Completed
@@ -163,7 +163,7 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Assessments Passed: ${passedCount} of ${completedCount}. Passing criteria met.`}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-emerald-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             Assessments Passed
@@ -178,7 +178,7 @@ export const StudentDashboardPage: React.FC = () => {
           tabIndex={0}
           role="region"
           aria-label={`Average Score: ${avgPercentage} percent. Cumulative academic standing.`}
-          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+          className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-amber-600 shadow-soft space-y-1.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
         >
           <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
             Average Score
@@ -191,11 +191,11 @@ export const StudentDashboardPage: React.FC = () => {
       </div>
 
       {/* Available Examinations Ready to Attempt */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               <span>Available Examinations</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -205,7 +205,7 @@ export const StudentDashboardPage: React.FC = () => {
 
           <Link
             to="/student/exams"
-            className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1 focus:ring-2 focus:ring-teal-500 rounded"
+            className="text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1 focus:ring-2 focus:ring-indigo-500 rounded"
           >
             <span>View All</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -224,11 +224,11 @@ export const StudentDashboardPage: React.FC = () => {
                 tabIndex={0}
                 data-speech-card="true"
                 aria-label={`${exam.title}. ${exam.subject}. Duration: ${exam.duration_minutes} minutes. Total: ${exam.total_marks} Marks.`}
-                className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-500 transition-all flex flex-col justify-between gap-4 focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-500 transition-all flex flex-col justify-between gap-4 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-teal-800 dark:text-teal-200 bg-teal-100 dark:bg-teal-950 px-2.5 py-0.5 rounded-md">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-indigo-800 dark:text-indigo-200 bg-indigo-100 dark:bg-indigo-950 px-2.5 py-0.5 rounded-md">
                       {exam.subject}
                     </span>
                     <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold flex items-center gap-1">
@@ -260,7 +260,7 @@ export const StudentDashboardPage: React.FC = () => {
                         alert(err.message || 'Unable to start examination');
                       }
                     }}
-                    className="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 focus:ring-4 focus:ring-teal-300"
+                    className="px-4 py-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center gap-1.5 focus:ring-4 focus:ring-indigo-300"
                     aria-label={`Start Examination: ${exam.title}`}
                   >
                     <span>Start Exam</span>
@@ -274,11 +274,11 @@ export const StudentDashboardPage: React.FC = () => {
       </section>
 
       {/* Recent Submissions & Transcripts */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+      <section className="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Award className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+            <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Award className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               <span>Recent Academic Performance</span>
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
@@ -288,7 +288,7 @@ export const StudentDashboardPage: React.FC = () => {
 
           <Link
             to="/student/results"
-            className="text-xs font-bold text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1 focus:ring-2 focus:ring-teal-500 rounded"
+            className="text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline flex items-center gap-1 focus:ring-2 focus:ring-indigo-500 rounded"
           >
             <span>Full Transcript</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -305,7 +305,7 @@ export const StudentDashboardPage: React.FC = () => {
               <div key={res.result_id} className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-teal-700 dark:text-teal-300">{res.subject}</span>
+                    <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{res.subject}</span>
                     <span
                       className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
                         res.is_passed
@@ -333,7 +333,7 @@ export const StudentDashboardPage: React.FC = () => {
                   </div>
                   <div className="h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
                   <div className="text-center">
-                    <div className="text-lg font-black text-teal-700 dark:text-teal-300">
+                    <div className="text-lg font-black text-indigo-700 dark:text-indigo-300">
                       {res.percentage}%
                     </div>
                     <div className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400">Score</div>

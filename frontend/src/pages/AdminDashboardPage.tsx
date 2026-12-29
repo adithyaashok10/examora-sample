@@ -71,7 +71,7 @@ export const AdminDashboardPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-20 text-center">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-600 dark:text-slate-400">Loading System Administration Console...</p>
       </div>
     );
@@ -80,8 +80,8 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
       <div>
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-          <ShieldAlert className="w-8 h-8 text-teal-600" />
+        <h1 className="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+          <ShieldAlert className="w-8 h-8 text-indigo-700 dark:text-indigo-400" />
           Platform Administration & Security
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -114,19 +114,19 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">Recorded sessions</div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-teal-600 shadow-soft space-y-1.5">
-            <span className="text-xs font-bold text-teal-700 dark:text-teal-300 uppercase tracking-wider">Avg Accessibility Score</span>
-            <div className="font-display text-3xl font-extrabold text-teal-700 dark:text-teal-400 tabular-nums">{stats.avg_accessibility_score}%</div>
+          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-t-4 border-t-indigo-600 shadow-soft space-y-1.5">
+            <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">Avg Accessibility Score</span>
+            <div className="font-display text-3xl font-extrabold text-indigo-700 dark:text-indigo-400 tabular-nums">{stats.avg_accessibility_score}%</div>
             <div className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">System Operational</div>
           </div>
         </div>
       )}
 
       {/* User Management Section */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Users className="w-5 h-5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
+        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Users className="w-5 h-5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
             <span>Authorized User Accounts ({users.length})</span>
           </h2>
         </div>
@@ -183,13 +183,13 @@ export const AdminDashboardPage: React.FC = () => {
                           value={editCourses}
                           onChange={(e) => setEditCourses(e.target.value)}
                           placeholder="Courses (comma separated)"
-                          className="w-full px-2 py-1 rounded border border-teal-400 bg-white dark:bg-slate-900 text-xs"
+                          className="w-full px-2 py-1 rounded border border-indigo-400 bg-white dark:bg-slate-900 text-xs"
                         />
                         <div className="flex gap-1">
                           <button
                             type="button"
                             onClick={() => handleSaveAcademic(u.id)}
-                            className="px-2 py-0.5 bg-teal-600 text-white rounded text-[11px] font-bold flex items-center gap-1"
+                            className="px-2 py-0.5 bg-indigo-700 text-white rounded text-[11px] font-bold flex items-center gap-1"
                           >
                             <Save className="w-3 h-3" /> Save
                           </button>
@@ -209,14 +209,14 @@ export const AdminDashboardPage: React.FC = () => {
                         </div>
                         <div className="flex flex-wrap gap-1 items-center">
                           {(u.enrolled_courses || []).map((c) => (
-                            <span key={c} className="px-1.5 py-0.5 rounded bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-200 text-[10px] font-bold">
+                            <span key={c} className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 text-[10px] font-bold">
                               {c}
                             </span>
                           ))}
                           <button
                             type="button"
                             onClick={() => handleEditAcademic(u)}
-                            className="text-[11px] font-bold text-teal-600 hover:underline ml-1"
+                            className="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 hover:underline ml-1"
                           >
                             Edit
                           </button>
@@ -249,10 +249,10 @@ export const AdminDashboardPage: React.FC = () => {
       </section>
 
       {/* Immutable Security Audit Logs */}
-      <section className="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Activity className="w-5 h-5 text-teal-600" />
+      <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-soft overflow-hidden">
+        <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Activity className="w-5 h-5 text-indigo-700 dark:text-indigo-400" />
             <span>Security Audit Trail (Last 100 Events)</span>
           </h2>
         </div>
@@ -274,7 +274,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <td className="px-6 py-3 text-slate-500">
                     {new Date(log.created_at).toLocaleString()}
                   </td>
-                  <td className="px-6 py-3 font-bold text-teal-600 dark:text-teal-400">
+                  <td className="px-6 py-3 font-bold text-indigo-700 dark:text-indigo-400">
                     {log.action}
                   </td>
                   <td className="px-6 py-3 text-slate-700 dark:text-slate-300">

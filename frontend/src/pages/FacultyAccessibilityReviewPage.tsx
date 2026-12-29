@@ -189,7 +189,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-24 text-center" role="status" aria-live="polite">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-700 dark:text-slate-300">Auditing accessibility compliance...</p>
       </div>
     );
@@ -204,12 +204,12 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
         <div>
           <Link
             to="/faculty/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-teal-300 mb-2 focus:ring-2 focus:ring-teal-500 rounded"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-indigo-700 dark:hover:text-indigo-300 mb-2 focus:ring-2 focus:ring-indigo-500 rounded"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /> Back to Faculty Dashboard
           </Link>
-          <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          <h1 className="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+            <ShieldCheck className="w-8 h-8 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
             Accessibility Audit & Remediation
           </h1>
           <p className="text-sm text-slate-700 dark:text-slate-300">
@@ -221,7 +221,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
           <button
             onClick={handleApplyRemediation}
             disabled={remediating}
-            className="px-4 py-2.5 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white text-xs font-black rounded-xl shadow-md transition-all flex items-center gap-2 focus:ring-4 focus:ring-teal-300 disabled:opacity-50"
+            className="px-4 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-black rounded-xl shadow-md transition-all flex items-center gap-2 focus:ring-4 focus:ring-indigo-300 disabled:opacity-50"
             title="Automatically dual-code visual questions, add descriptive alt text, and tag formulas"
           >
             <Sparkles className={`w-4 h-4 ${remediating ? 'animate-spin' : ''}`} aria-hidden="true" />
@@ -231,9 +231,9 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
           <button
             onClick={handleRevalidate}
             disabled={revalidating}
-            className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-slate-900 dark:text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 focus:ring-4 focus:ring-teal-400"
+            className="px-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 text-slate-900 dark:text-white text-xs font-bold rounded-xl shadow-sm flex items-center gap-2 focus:ring-4 focus:ring-indigo-400"
           >
-            <RefreshCw className={`w-4 h-4 ${revalidating ? 'animate-spin text-teal-500' : ''}`} aria-hidden="true" />
+            <RefreshCw className={`w-4 h-4 ${revalidating ? 'animate-spin text-indigo-600' : ''}`} aria-hidden="true" />
             <span>Re-validate Paper</span>
           </button>
 
@@ -253,7 +253,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
               href={typeof api.getDownloadReportUrl === 'function' ? api.getDownloadReportUrl(parseInt(examId)) : `#`}
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-teal-300 text-xs font-bold rounded-xl border border-teal-500 shadow-sm flex items-center gap-2 focus:ring-4 focus:ring-teal-400"
+              className="px-4 py-2.5 bg-obsidian hover:bg-slate-800 text-indigo-300 text-xs font-bold rounded-xl border border-indigo-500/70 shadow-sm flex items-center gap-2 focus:ring-4 focus:ring-indigo-400"
             >
               <Download className="w-4 h-4" aria-hidden="true" />
               <span>Download PDF Audit Report</span>
@@ -285,7 +285,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
       {/* Score Overview & Category Breakdowns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Overall Score Card */}
-        <div className="p-8 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col justify-between">
+        <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
@@ -295,7 +295,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                 score >= 90
                   ? 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-200'
                   : score >= 80
-                  ? 'bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-950/60 dark:text-teal-200'
+                  ? 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-200'
                   : 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/60 dark:text-amber-200'
               }`}>
                 {score >= 90 ? 'WCAG AA Exceeded' : score >= 80 ? 'Compliant' : 'Remediation Required'}
@@ -338,7 +338,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
         </div>
 
         {/* Category Breakdown Matrix */}
-        <div className="lg:col-span-2 p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+        <div className="lg:col-span-2 p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center justify-between">
             <span>Category Compliance Breakdown</span>
             <span className="text-xs text-slate-600 dark:text-slate-400 font-semibold">{Object.keys(categoryScores).length} Categories Audited</span>
@@ -356,7 +356,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                 <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                   <div
                     className={`h-full ${
-                      cScore >= 90 ? 'bg-emerald-500' : cScore >= 80 ? 'bg-teal-500' : cScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
+                      cScore >= 90 ? 'bg-emerald-500' : cScore >= 80 ? 'bg-indigo-600' : cScore >= 50 ? 'bg-amber-500' : 'bg-rose-500'
                     }`}
                     style={{ width: `${cScore}%` }}
                   />
@@ -368,11 +368,11 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
       </div>
 
       {/* Scoring Methodology & Mandatory Legal Non-Certification Disclaimer */}
-      <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 space-y-2.5">
+      <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
           <div className="font-extrabold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
             <span>Deterministic Scoring Algorithm:</span>
-            <span className="font-mono text-teal-700 dark:text-teal-400">Weighted Category Score - 0.4 * Severity Penalties</span>
+            <span className="font-mono text-indigo-700 dark:text-indigo-400">Weighted Category Score - 0.4 * Severity Penalties</span>
           </div>
           <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             Critical (-12), High (-6), Medium (-2.5), Low (-1)
@@ -387,7 +387,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
       {validationHistory.length > 0 && (
         <section
           aria-labelledby="validation-history-heading"
-          className="p-5 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3"
+          className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-3"
         >
           <div className="flex items-center justify-between">
             <h2 id="validation-history-heading" className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white">
@@ -405,7 +405,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
               >
                 <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-200">
                   <span>Run #{validationHistory.indexOf(run) + 1}</span>
-                  <span className="text-teal-700 dark:text-teal-300 font-black">{run.overall_score}%</span>
+                  <span className="text-indigo-700 dark:text-indigo-300 font-black">{run.overall_score}%</span>
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-400">
                   Passed: <strong>{run.passed_checks}</strong> &bull; Issues: <strong>{run.failed_checks}</strong>
@@ -443,7 +443,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search issues, rules..."
               aria-label="Filter issues by text"
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:outline-none"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"
             />
           </div>
         </div>
@@ -453,7 +453,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
           {/* Severity Tabs */}
           <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Filter by issue severity">
             <span className="text-slate-700 dark:text-slate-300 mr-1 flex items-center gap-1">
-              <Filter className="w-3.5 h-3.5 text-teal-600" aria-hidden="true" /> Severity:
+              <Filter className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" /> Severity:
             </span>
             {(['all', 'critical', 'high', 'medium', 'low'] as const).map((sev) => (
               <button
@@ -462,7 +462,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                 aria-pressed={severityFilter === sev}
                 className={`px-3 py-1.5 rounded-lg border uppercase tracking-wider text-[11px] font-bold ${
                   severityFilter === sev
-                    ? 'bg-slate-900 text-white dark:bg-teal-500 dark:text-slate-900 border-transparent shadow-sm'
+                    ? 'bg-obsidian text-white dark:bg-indigo-600 dark:text-white border-transparent shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
@@ -482,7 +482,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
               id="filter-category-select"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-teal-500"
+              className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:ring-2 focus:ring-indigo-500"
             >
               <option value="all">All Categories</option>
               <option value="images">Images & Diagrams</option>
@@ -513,7 +513,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                 aria-pressed={statusFilter === st.id}
                 className={`px-3 py-1.5 rounded-lg border text-[11px] font-bold ${
                   statusFilter === st.id
-                    ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                    ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
@@ -525,7 +525,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
 
         {/* Issues List */}
         {filteredIssues.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 space-y-2">
+          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
             <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" aria-hidden="true" />
             <h3 className="font-bold text-slate-900 dark:text-white text-base">
               No Issues Match Selected Filters
@@ -543,7 +543,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
               return (
                 <div
                   key={issue.id}
-                  className={`bg-white dark:bg-slate-800 rounded-3xl p-6 border shadow-sm space-y-4 ${
+                  className={`bg-white dark:bg-slate-900 rounded-2xl p-6 border shadow-soft space-y-4 ${
                     issue.status === 'resolved'
                       ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/20'
                       : issue.severity === 'critical'
@@ -617,10 +617,10 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
 
                   {/* AI Suggestion Box */}
                   {sugg && (
-                    <div className="p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-300 dark:border-teal-800 space-y-3">
+                    <div className="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-800 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-teal-900 dark:text-teal-200">
-                          <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900 dark:text-indigo-200">
+                          <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                           <span>AI Assistant Generated Suggestion</span>
                           {sugg.is_demo_generation && (
                             <span className="text-[10px] bg-slate-200 dark:bg-slate-700 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300 font-semibold">
@@ -628,7 +628,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <span className="text-xs font-mono font-bold text-teal-800 dark:text-teal-300">
+                        <span className="text-xs font-mono font-bold text-indigo-800 dark:text-indigo-300">
                           Confidence: {Math.round(sugg.confidence_score * 100)}%
                         </span>
                       </div>
@@ -638,10 +638,10 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                           rows={3}
                           value={editedText}
                           onChange={(e) => setEditedText(e.target.value)}
-                          className="w-full p-3 rounded-xl border border-teal-400 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                          className="w-full p-3 rounded-xl border border-indigo-400 text-xs text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         />
                       ) : (
-                        <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-teal-200 dark:border-teal-900 text-xs text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
+                        <div className="p-3 bg-white dark:bg-slate-900 rounded-xl border border-indigo-200 dark:border-indigo-900 text-xs text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
                           {sugg.suggested_content}
                         </div>
                       )}
@@ -658,7 +658,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                           {editingId === sugg.id ? (
                             <button
                               onClick={() => handleDecideAI(issue.id, sugg.id, 'edited', editedText)}
-                              className="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm focus:ring-2 focus:ring-teal-400"
+                              className="px-3.5 py-1.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm focus:ring-2 focus:ring-indigo-400"
                             >
                               <Check className="w-3.5 h-3.5" aria-hidden="true" /> Apply Edited Content
                             </button>
@@ -698,9 +698,9 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                       <button
                         onClick={() => handleGenerateAI(issue.id)}
                         disabled={isGen}
-                        className="px-4 py-2 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 text-teal-800 dark:text-teal-200 border border-teal-300 dark:border-teal-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm focus:ring-2 focus:ring-teal-400 disabled:opacity-50"
+                        className="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-800 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-800 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm focus:ring-2 focus:ring-indigo-400 disabled:opacity-50"
                       >
-                        <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                        <Sparkles className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
                         <span>{isGen ? 'Generating AI Fix...' : 'Generate AI Suggestion'}</span>
                       </button>
                     )}
@@ -708,7 +708,7 @@ export const FacultyAccessibilityReviewPage: React.FC = () => {
                     {issue.status !== 'resolved' && (
                       <button
                         onClick={() => handleManualResolve(issue.id)}
-                        className="text-xs font-bold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white underline ml-auto focus:ring-2 focus:ring-teal-500 rounded"
+                        className="text-xs font-bold text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white underline ml-auto focus:ring-2 focus:ring-indigo-500 rounded"
                       >
                         Mark as Faculty Verified / Resolved
                       </button>

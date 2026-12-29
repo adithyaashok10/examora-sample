@@ -701,7 +701,7 @@ export const StudentExamTakingPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto py-24 text-center" role="status" aria-live="polite">
-        <div className="w-12 h-12 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-700 dark:text-slate-300">Preparing examination workspace & restoring saved answers...</p>
       </div>
     );
@@ -738,23 +738,23 @@ export const StudentExamTakingPage: React.FC = () => {
       </div>
 
       {/* Top Banner: Exam Title, Accessible Controls, Server Timer */}
-      <header className="bg-white dark:bg-slate-800 rounded-3xl p-5 md:p-6 border border-slate-200 dark:border-slate-700 shadow-md space-y-4">
+      <header className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-soft space-y-3">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
               {examData?.subject}
             </span>
-            <h1 className="text-xl md:text-2xl font-black text-slate-900 dark:text-white leading-snug">
+            <h1 className="font-display text-lg md:text-xl font-extrabold text-slate-900 dark:text-white leading-snug">
               {examData?.title}
             </h1>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Quick In-Exam Accessibility Toolbar */}
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700" role="toolbar" aria-label="Quick examination accessibility controls">
+            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800" role="toolbar" aria-label="Quick examination accessibility controls">
               <button
                 onClick={handleCycleFontSize}
-                className="px-2.5 py-1 text-xs font-bold rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                className="px-2.5 py-1 text-xs font-bold rounded-lg hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 title="Adjust text scale"
                 aria-label={`Adjust font size, currently ${fontSize}`}
               >
@@ -766,7 +766,7 @@ export const StudentExamTakingPage: React.FC = () => {
 
               <button
                 onClick={handleZoomOut}
-                className="p-1.5 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 title="Zoom Out"
                 aria-label="Zoom out"
               >
@@ -775,7 +775,7 @@ export const StudentExamTakingPage: React.FC = () => {
               <span className="text-xs font-mono font-bold px-1">{Math.round(zoomLevel * 100)}%</span>
               <button
                 onClick={handleZoomIn}
-                className="p-1.5 rounded-xl hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+                className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
                 title="Zoom In"
                 aria-label="Zoom in"
               >
@@ -786,7 +786,7 @@ export const StudentExamTakingPage: React.FC = () => {
 
               <button
                 onClick={handleToggleContrast}
-                className={`px-2.5 py-1 text-xs font-bold rounded-xl flex items-center gap-1 ${theme === 'high-contrast' || highContrast
+                className={`px-2.5 py-1 text-xs font-bold rounded-lg flex items-center gap-1 ${theme === 'high-contrast' || highContrast
                   ? 'bg-amber-400 text-slate-900'
                   : 'hover:bg-white dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
@@ -801,27 +801,27 @@ export const StudentExamTakingPage: React.FC = () => {
             {/* Server-Synchronized Timer */}
             <div
               role="timer"
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl font-mono text-base font-black border-2 shadow-sm ${remainingSeconds < 300
-                ? 'bg-rose-50 text-rose-700 border-rose-500 animate-pulse'
-                : 'bg-slate-900 text-teal-400 border-teal-500'
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-mono text-sm font-bold border shadow-xs tabular-nums ${remainingSeconds < 300
+                ? 'bg-rose-50 text-rose-800 border-rose-500 animate-pulse'
+                : 'bg-[#090D16] text-white border-slate-800'
                 }`}
               aria-label={`Time remaining: ${formatTimer(remainingSeconds)}`}
             >
-              <Clock className="w-5 h-5" aria-hidden="true" />
+              <Clock className={`w-4 h-4 ${remainingSeconds < 300 ? 'text-rose-600' : 'text-emerald-400'}`} aria-hidden="true" />
               <span>{formatTimer(remainingSeconds)}</span>
             </div>
           </div>
         </div>
 
         {/* Status Feedback Row: Save Status and Answer Recovery Notification */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-700 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
           <div className="flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-400">
-            <Save className={`w-4 h-4 ${isSaving ? 'animate-spin text-teal-500' : 'text-emerald-500'}`} />
+            <Save className={`w-3.5 h-3.5 ${isSaving ? 'animate-spin text-indigo-600' : 'text-emerald-600'}`} />
             <span>{saveStatus}</span>
           </div>
 
           {recoveredCount > 0 && (
-            <div className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
+            <div className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
               <Check className="w-3.5 h-3.5" />
               <span>Restored {recoveredCount} saved answers from server session.</span>
             </div>
@@ -841,11 +841,11 @@ export const StudentExamTakingPage: React.FC = () => {
         {/* Left: Adaptive Question Presentation & Answer Entry */}
         <main className="lg:col-span-3 space-y-6" id="main-content">
           {currentQ && (
-            <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border border-slate-200 dark:border-slate-700 shadow-sm space-y-6">
+            <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-7 border border-slate-200 dark:border-slate-800 shadow-soft space-y-6">
               {/* Question Header & Speech / Flag buttons */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-700">
                 <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 rounded-lg text-xs font-black uppercase">
+                  <span className="px-3 py-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 rounded-lg text-xs font-black uppercase">
                     Question {currentIndex + 1} of {questions.length}
                   </span>
                   <span className="text-xs font-bold text-slate-500">
@@ -884,7 +884,7 @@ export const StudentExamTakingPage: React.FC = () => {
                   {ttsEnabled && (
                     <button
                       onClick={readCurrentQuestionAloud}
-                      className="flex items-center gap-1.5 text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline px-2.5 py-1.5 rounded-xl border border-teal-200 dark:border-teal-800"
+                      className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline px-2.5 py-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800"
                       aria-label="Read question text and image description aloud"
                     >
                       <Volume2 className="w-4 h-4" /> Listen (Alt+L)
@@ -900,7 +900,7 @@ export const StudentExamTakingPage: React.FC = () => {
                   tabIndex={0}
                   role="region"
                   aria-label={`Question ${currentIndex + 1} of ${questions.length}: ${currentQ.question_text}`}
-                  className="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-relaxed focus:ring-2 focus:ring-teal-500 rounded focus:outline-none"
+                  className="text-base md:text-lg font-bold text-slate-900 dark:text-white leading-relaxed focus:ring-2 focus:ring-indigo-500 rounded focus:outline-none"
                 >
                   {currentQ.question_text}
                 </p>
@@ -929,7 +929,7 @@ export const StudentExamTakingPage: React.FC = () => {
                         tabIndex={0}
                         role="region"
                         aria-label={`Image description: ${currentQ.image_alt_text}`}
-                        className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                        className="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-200 leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                       >
                         <strong className="block font-bold text-slate-900 dark:text-white mb-0.5">
                           Image Description (Visual &amp; Color Guide):
@@ -946,7 +946,7 @@ export const StudentExamTakingPage: React.FC = () => {
                     tabIndex={0}
                     role="region"
                     aria-label={`Visual and color breakdown: ${currentQ.diagram_description}`}
-                    className="p-4 bg-teal-50/60 dark:bg-teal-950/30 rounded-2xl border border-teal-200 dark:border-teal-800 text-xs text-teal-900 dark:text-teal-200 leading-relaxed focus:ring-2 focus:ring-teal-500 focus:outline-none"
+                    className="p-4 bg-indigo-50/60 dark:bg-indigo-950/30 rounded-2xl border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                   >
                     <strong className="block font-bold mb-1">Detailed Visual &amp; Color Breakdown:</strong>
                     <span>{currentQ.diagram_description}</span>
@@ -958,7 +958,7 @@ export const StudentExamTakingPage: React.FC = () => {
               <div
                 role="region"
                 aria-label="Voice dictation and answer playback tools"
-                className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3"
+                className="p-3.5 rounded-xl bg-[#090D16] text-white border border-slate-800 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {voiceToTextEnabled ? (
@@ -967,9 +967,9 @@ export const StudentExamTakingPage: React.FC = () => {
                       type="button"
                       onClick={handleToggleVoiceDictation}
                       aria-pressed={voiceListening}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-teal-500 ${voiceListening
-                        ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm animate-pulse'
-                        : 'bg-teal-600 hover:bg-teal-500 text-white shadow-sm'
+                      className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all focus:ring-2 focus:ring-indigo-400 ${voiceListening
+                        ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-xs animate-pulse'
+                        : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs'
                         }`}
                     >
                       {voiceListening ? (
@@ -987,9 +987,9 @@ export const StudentExamTakingPage: React.FC = () => {
                   ) : (
                     <span
                       id="btn-toggle-voice-dictation"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300"
                     >
-                      <MicOff className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+                      <MicOff className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
                       Voice-to-Text: Off (enable in Accessibility menu)
                     </span>
                   )}
@@ -997,7 +997,7 @@ export const StudentExamTakingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={readWrittenAnswerAloud}
-                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-xs font-bold flex items-center gap-1.5"
+                    className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-indigo-300 hover:bg-slate-800 text-xs font-bold flex items-center gap-1.5"
                   >
                     <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Read Answer Written (Alt+W)</span>
@@ -1006,20 +1006,20 @@ export const StudentExamTakingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={readProgressSummary}
-                    className="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold"
+                    className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:bg-slate-800 text-xs font-bold"
                   >
                     Progress Summary (Alt+U)
                   </button>
                 </div>
 
                 {voiceToTextEnabled && (
-                  <div className="text-[11px] text-slate-600 dark:text-slate-300 font-medium">
+                  <div className="text-[11px] text-slate-300 font-medium">
                     {voiceListening ? (
-                      <span className="text-rose-600 dark:text-rose-400 font-bold">
+                      <span className="text-rose-400 font-bold">
                         Listening... {voiceInterim ? `"${voiceInterim}"` : 'Speak answer or say "read my answer"'}
                       </span>
                     ) : voiceError ? (
-                      <span className="text-amber-700 dark:text-amber-300 font-semibold">{voiceError}</span>
+                      <span className="text-amber-300 font-semibold">{voiceError}</span>
                     ) : lastVoiceNote ? (
                       <span>{lastVoiceNote}</span>
                     ) : (
@@ -1030,7 +1030,7 @@ export const StudentExamTakingPage: React.FC = () => {
               </div>
 
               {/* Answer Entry Controls based on Question Type */}
-              <div ref={answerContainerRef} className="pt-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+              <div ref={answerContainerRef} className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
                 {/* MCQ Question Type */}
                 {currentQ.question_type === 'mcq' && (
                   <div className="space-y-3" role="radiogroup" aria-labelledby={`q-${currentQ.id}-legend`}>
@@ -1042,8 +1042,8 @@ export const StudentExamTakingPage: React.FC = () => {
                       return (
                         <label
                           key={opt.id}
-                          className={`flex items-start gap-4 p-4 rounded-2xl border-2 cursor-pointer transition-all ${isSelected
-                            ? 'border-teal-500 bg-teal-50 dark:bg-teal-950/40 text-teal-900 dark:text-teal-100 shadow-sm'
+                          className={`flex items-start gap-4 p-4 rounded-xl border transition-all cursor-pointer ${isSelected
+                            ? 'border-indigo-700 bg-indigo-50/80 dark:bg-indigo-950/50 text-indigo-950 dark:text-indigo-100 shadow-xs ring-1 ring-indigo-600'
                             : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
                             }`}
                         >
@@ -1052,15 +1052,15 @@ export const StudentExamTakingPage: React.FC = () => {
                             name={`question-${currentQ.id}`}
                             checked={isSelected}
                             onChange={() => handleOptionSelect(opt.id)}
-                            className="mt-1 w-4 h-4 text-teal-600 border-slate-300 focus:ring-teal-500"
+                            className="mt-1 w-4 h-4 text-indigo-700 border-slate-300 focus:ring-indigo-600"
                             aria-label={`Option ${opt.option_label}: ${opt.option_text}`}
                           />
                           <div className="flex-1">
-                            <span className="font-black mr-2 text-sm">{opt.option_label}.</span>
+                            <span className="font-bold mr-2 text-sm">{opt.option_label}.</span>
                             <span className="text-sm font-semibold">{opt.option_text}</span>
                           </div>
                           {isSelected && (
-                            <span className="text-teal-600 dark:text-teal-400 font-bold text-xs shrink-0 flex items-center gap-1">
+                            <span className="text-indigo-700 dark:text-indigo-300 font-bold text-xs shrink-0 flex items-center gap-1">
                               <Check className="w-4 h-4" /> Selected
                             </span>
                           )}
@@ -1088,7 +1088,7 @@ export const StudentExamTakingPage: React.FC = () => {
                       value={currentAnswer?.text_response || ''}
                       onChange={(e) => handleTextChange(e.target.value)}
                       placeholder="Type your structured academic explanation here..."
-                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                     />
                   </div>
                 )}
@@ -1140,7 +1140,7 @@ export const StudentExamTakingPage: React.FC = () => {
                         codeTabExitArmedRef.current = false;
                       }}
                       placeholder="# Write your Python or algorithmic implementation here&#10;def solution():&#10;    pass"
-                      className="w-full p-4 rounded-2xl font-mono text-sm border border-slate-300 dark:border-slate-600 bg-slate-950 text-emerald-400 focus:ring-4 focus:ring-teal-400 focus:outline-none leading-relaxed"
+                      className="w-full p-4 rounded-2xl font-mono text-sm border border-slate-300 dark:border-slate-600 bg-slate-950 text-emerald-400 focus:ring-4 focus:ring-indigo-400 focus:outline-none leading-relaxed"
                     />
                   </div>
                 )}
@@ -1159,7 +1159,7 @@ export const StudentExamTakingPage: React.FC = () => {
                       value={currentAnswer?.text_response || ''}
                       onChange={(e) => handleTextChange(e.target.value)}
                       placeholder="Enter numerical solution (e.g. 42.5)..."
-                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base font-bold focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base font-bold focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                     />
                   </div>
                 )}
@@ -1176,7 +1176,7 @@ export const StudentExamTakingPage: React.FC = () => {
                       value={currentAnswer?.text_response || ''}
                       onChange={(e) => handleTextChange(e.target.value)}
                       placeholder="Write your algebraic derivation and asymptotic bound (e.g., Theta(n log n))..."
-                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                     />
                   </div>
                 )}
@@ -1193,7 +1193,7 @@ export const StudentExamTakingPage: React.FC = () => {
                       value={currentAnswer?.text_response || ''}
                       onChange={(e) => handleTextChange(e.target.value)}
                       placeholder="Type your explanation based on the diagram labels and structural features..."
-                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-teal-400 focus:outline-none"
+                      className="w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-400 focus:outline-none"
                     />
                   </div>
                 )}
@@ -1219,7 +1219,7 @@ export const StudentExamTakingPage: React.FC = () => {
                       type="button"
                       onClick={() => setShowShortcutLegend((v) => !v)}
                       aria-expanded={showShortcutLegend}
-                      className="inline-flex items-center gap-1 text-teal-700 dark:text-teal-300 hover:underline font-bold"
+                      className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300 hover:underline font-bold"
                     >
                       <Keyboard className="w-3.5 h-3.5" aria-hidden="true" />
                       {showShortcutLegend ? 'Hide All Exam Shortcuts' : 'View All Exam Shortcuts'}
@@ -1255,7 +1255,7 @@ export const StudentExamTakingPage: React.FC = () => {
                 {currentIndex < questions.length - 1 ? (
                   <button
                     onClick={handleNext}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm"
+                    className="w-full sm:w-auto px-6 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-xs"
                     aria-label="Next question (Alt + N)"
                   >
                     Next (Alt+N) <ChevronRight className="w-4 h-4" />
@@ -1263,7 +1263,7 @@ export const StudentExamTakingPage: React.FC = () => {
                 ) : (
                   <button
                     onClick={openConfirmSubmitModal}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-black flex items-center justify-center gap-1.5 shadow-md"
+                    className="w-full sm:w-auto px-6 py-2.5 bg-indigo-700 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-xs"
                     aria-label="Review & Submit examination"
                   >
                     Review & Submit <Send className="w-4 h-4" />
@@ -1298,20 +1298,20 @@ export const StudentExamTakingPage: React.FC = () => {
 
         {/* Right: Question Navigation Matrix & Filter */}
         <aside className="lg:col-span-1 space-y-6">
-          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
             <h2
               ref={questionsMapRef}
               tabIndex={-1}
-              className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded"
+              className="font-display text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded"
             >
               <span>Questions Map</span>
-              <span className="text-xs text-teal-600 font-black">
+              <span className="font-mono text-xs text-indigo-700 dark:text-indigo-300 font-bold tabular-nums">
                 {answeredCount}/{questions.length} Answered
               </span>
             </h2>
 
             {/* Filter Buttons */}
-            <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl text-[11px] font-bold" role="tablist" aria-label="Filter questions map">
+            <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-950 rounded-xl text-[11px] font-bold" role="tablist" aria-label="Filter questions map">
               {(
                 [
                   { id: 'all', label: `All (${questions.length})` },
@@ -1343,7 +1343,7 @@ export const StudentExamTakingPage: React.FC = () => {
                         filterTabRefs.current[nextIdx]?.focus();
                       }
                     }}
-                    className={`flex-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 ${selected ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs' : 'text-slate-500'
+                    className={`flex-1 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${selected ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs' : 'text-slate-600 dark:text-slate-400'
                       }`}
                   >
                     {tab.label}
@@ -1353,7 +1353,7 @@ export const StudentExamTakingPage: React.FC = () => {
             </div>
 
             {/* Matrix Grid */}
-            <div className="grid grid-cols-4 gap-2 pt-1">
+            <div className="grid grid-cols-5 gap-2 pt-1">
               {filteredQuestions.map((q) => {
                 const qIndex = questions.findIndex((item) => item.id === q.id);
                 const isAns = isQuestionAnswered(q.id);
@@ -1364,19 +1364,19 @@ export const StudentExamTakingPage: React.FC = () => {
                   <button
                     key={q.id}
                     onClick={() => handleJumpToQuestion(qIndex)}
-                    className={`h-11 rounded-xl text-xs font-black flex items-center justify-center border-2 transition-all relative ${isCur
-                      ? 'border-teal-500 bg-teal-600 text-white shadow-md'
+                    className={`h-10 rounded-lg font-mono text-xs font-bold flex items-center justify-center border transition-all relative tabular-nums ${isCur
+                      ? 'border-indigo-700 bg-indigo-700 text-white shadow-xs'
                       : isFlagged
-                        ? 'border-purple-500 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300'
+                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300'
                         : isAns
-                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
-                          : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                          ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                          : 'border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                       }`}
                     aria-label={`Question ${qIndex + 1}: ${isCur ? 'Current' : ''} ${isFlagged ? 'Flagged for review' : ''} ${isAns ? 'Answered' : 'Unanswered'}`}
                   >
                     <span>{qIndex + 1}</span>
                     {isFlagged && (
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-purple-600" aria-hidden="true" />
+                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-600" aria-hidden="true" />
                     )}
                   </button>
                 );
@@ -1384,17 +1384,17 @@ export const StudentExamTakingPage: React.FC = () => {
             </div>
 
             {/* Color-Independent Legend */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2 text-[11px] text-slate-600 dark:text-slate-400 font-semibold">
+            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 text-[11px] text-slate-600 dark:text-slate-400 font-semibold">
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-teal-600 text-white flex items-center justify-center text-[9px] font-black">●</span>
+                <span className="w-3.5 h-3.5 rounded bg-indigo-700 text-white flex items-center justify-center text-[9px] font-black">●</span>
                 <span>Current Question</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-emerald-500 text-white flex items-center justify-center text-[9px] font-black">✓</span>
+                <span className="w-3.5 h-3.5 rounded bg-emerald-600 text-white flex items-center justify-center text-[9px] font-black">✓</span>
                 <span>Answered & Saved</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-purple-600 text-white flex items-center justify-center text-[9px] font-black">⚑</span>
+                <span className="w-3.5 h-3.5 rounded bg-amber-600 text-white flex items-center justify-center text-[9px] font-black">⚑</span>
                 <span>Flagged for Review</span>
               </div>
               <div className="flex items-center gap-2">
@@ -1403,10 +1403,10 @@ export const StudentExamTakingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-2">
               <button
                 onClick={openConfirmSubmitModal}
-                className="w-full py-3 bg-slate-900 hover:bg-slate-800 text-teal-400 font-black text-xs rounded-xl border border-teal-500 transition-all flex items-center justify-center gap-2 focus:ring-4 focus:ring-teal-400"
+                className="w-full py-3 bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 focus:ring-4 focus:ring-indigo-300"
               >
                 <Send className="w-4 h-4" />
                 Review & Final Submit
@@ -1426,7 +1426,7 @@ export const StudentExamTakingPage: React.FC = () => {
           aria-labelledby="confirm-modal-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
         >
-          <div className="w-full max-w-lg bg-white dark:bg-slate-800 rounded-3xl p-6 md:p-8 border-2 border-slate-200 dark:border-slate-700 shadow-2xl space-y-6">
+          <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl p-6 md:p-8 border-2 border-slate-200 dark:border-slate-800 shadow-2xl space-y-6">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
               <AlertTriangle className="w-7 h-7" />
             </div>
@@ -1490,7 +1490,7 @@ export const StudentExamTakingPage: React.FC = () => {
               <button
                 ref={confirmReturnBtnRef}
                 onClick={closeConfirmSubmitModal}
-                className="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 focus:ring-4 focus:ring-teal-400"
+                className="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 focus:ring-4 focus:ring-indigo-400"
               >
                 Return to Exam
               </button>

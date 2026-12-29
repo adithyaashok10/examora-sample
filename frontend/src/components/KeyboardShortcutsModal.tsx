@@ -117,7 +117,7 @@ export const KeyboardShortcutsModal: React.FC = () => {
       aria-modal="true"
       aria-labelledby="keyboard-shortcuts-modal-title"
     >
-      <div className="bg-white dark:bg-slate-800 w-full max-w-3xl max-h-[88vh] rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[88vh] rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden">
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300">
@@ -144,8 +144,8 @@ export const KeyboardShortcutsModal: React.FC = () => {
         </div>
 
         <div className="p-6 overflow-y-auto space-y-6">
-          <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 p-3.5 text-xs text-slate-800 dark:text-slate-200 space-y-1">
-            <div className="flex items-center gap-1.5 font-extrabold text-teal-900 dark:text-teal-200">
+          <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/30 p-3.5 text-xs text-slate-800 dark:text-slate-200 space-y-1">
+            <div className="flex items-center gap-1.5 font-extrabold text-indigo-900 dark:text-indigo-200">
               <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>WCAG 2.0 Level A &amp; AA Keyboard Guarantee</span>
             </div>

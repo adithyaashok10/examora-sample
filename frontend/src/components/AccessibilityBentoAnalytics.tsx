@@ -163,7 +163,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                 onClick={() => setLens(opt.id)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                   lens === opt.id
-                    ? 'bg-teal-700 text-white shadow-xs'
+                    ? 'bg-indigo-700 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
@@ -185,12 +185,12 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
 
       {/* Main 12-Column Asymmetric Bento Grid (Variant 2) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Hero Card: Dark Navy Institutional Score & Validation Trend */}
-        <article className="lg:col-span-5 bg-slate-900 text-white rounded-3xl p-6 border border-slate-800 shadow-elevated flex flex-col justify-between gap-5">
+        {/* Left Hero Card: Dark Obsidian Institutional Score & Validation Trend */}
+        <article className="lg:col-span-5 bg-[#090D16] text-white rounded-2xl p-6 border border-slate-800 shadow-elevated flex flex-col justify-between gap-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-teal-300 text-[11px] font-bold mb-2.5">
-                <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-indigo-300 text-[11px] font-bold mb-2.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
                 WCAG 2.2 AA Readiness
               </span>
               <h2 className="font-display text-xl font-extrabold text-white">
@@ -201,7 +201,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
               <p className="font-mono text-4xl font-bold tabular-nums text-white">
                 {computed.avgScore}%
               </p>
-              <p className="text-xs text-teal-300 font-semibold mt-0.5">
+              <p className="text-xs text-indigo-300 font-semibold mt-0.5">
                 {computed.validatedCount} validated
               </p>
             </div>
@@ -212,7 +212,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Courseware Accessibility Trend
               </span>
-              <span className="font-mono text-xs tabular-nums text-teal-300">
+              <span className="font-mono text-xs tabular-nums text-indigo-300">
                 {computed.resolvedIssues + computed.unresolvedIssues > 0
                   ? `${Math.round(
                       (computed.resolvedIssues /
@@ -232,7 +232,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
               <line x1="10" y1="55" x2="410" y2="55" stroke="#1E293B" strokeWidth="1" />
               <polyline
                 fill="none"
-                stroke="#14B8A6"
+                stroke="#6366F1"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -260,7 +260,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
                 Published Active
               </span>
-              <span className="font-mono text-xl font-bold tabular-nums text-teal-300">
+              <span className="font-mono text-xl font-bold tabular-nums text-indigo-300">
                 {computed.publishedCount} live
               </span>
             </div>
@@ -337,7 +337,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                           className={`w-3.5 h-3.5 ${
                             needsAttention
                               ? 'text-amber-600 dark:text-amber-400'
-                              : 'text-teal-700 dark:text-teal-400'
+                              : 'text-indigo-700 dark:text-indigo-400'
                           }`}
                           aria-hidden="true"
                         />
@@ -354,7 +354,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                             ? 'bg-slate-300 dark:bg-slate-600'
                             : needsAttention
                             ? 'bg-amber-600 pattern-hatch'
-                            : 'bg-teal-600'
+                            : 'bg-indigo-600'
                         }`}
                         style={{ width: `${pct ?? 0}%` }}
                       />
@@ -397,7 +397,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                       <td className="px-5 py-3 font-semibold text-slate-900 dark:text-white">
                         <Link
                           to={`/faculty/exams/${row.exam_id}/submissions`}
-                          className="hover:text-teal-700 dark:hover:text-teal-300 hover:underline inline-flex items-center gap-1"
+                          className="hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline inline-flex items-center gap-1"
                         >
                           <span>{row.title}</span>
                           <ArrowUpRight className="w-3 h-3 opacity-60" aria-hidden="true" />
@@ -409,7 +409,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                       <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
                         {row.pass_rate_pct !== null ? `${row.pass_rate_pct}%` : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-bold tabular-nums text-teal-700 dark:text-teal-300">
+                      <td className="px-4 py-3 text-right font-mono font-bold tabular-nums text-indigo-700 dark:text-indigo-300">
                         {row.accessibility_score}%
                       </td>
                       <td className="px-5 py-3">
@@ -487,7 +487,7 @@ export const AccessibilityBentoAnalytics: React.FC<Props> = ({ exams, analytics 
                       {firstFlaggedExam && (
                         <Link
                           to={`/faculty/exams/${firstFlaggedExam}/accessibility`}
-                          className="shrink-0 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold"
+                          className="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-xs font-bold"
                         >
                           Review &amp; Fix
                         </Link>

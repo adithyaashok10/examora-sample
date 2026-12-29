@@ -18,10 +18,10 @@ export const Navbar: React.FC = () => {
 
   const navLinkClass = (path: string) => {
     const active = location.pathname === path || (path !== '/' && location.pathname.startsWith(path));
-    return `flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+    return `flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
       active
-        ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-200 ring-1 ring-teal-200 dark:ring-teal-800'
-        : 'text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80'
+        ? 'bg-indigo-700 text-white shadow-xs'
+        : 'text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-slate-100/90 dark:hover:bg-slate-800/90'
     }`;
   };
 
@@ -50,32 +50,36 @@ export const Navbar: React.FC = () => {
 
   return (
     <nav
-      className="bg-white/90 dark:bg-slate-950/90 backdrop-blur-md sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 shadow-soft transition-colors"
+      className="bg-white/85 dark:bg-[#090D16]/90 backdrop-blur-xl sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/90 transition-colors"
       role="navigation"
       aria-label="Main Application Navigation"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between h-16 gap-4">
           {/* Logo & Brand */}
           <Link
             to="/"
             onClick={closeMobileMenu}
-            className="flex items-center gap-3 text-slate-900 dark:text-white font-extrabold text-xl tracking-tight hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2.5 text-slate-900 dark:text-white font-extrabold tracking-tight hover:opacity-90 transition-opacity shrink-0"
             aria-label="Examora Home"
           >
-            <img
-              src="/logo.png"
-              alt="Examora Logo"
-              className="w-9 h-9 object-contain shrink-0 drop-shadow-sm rounded-lg"
-            />
-            <div className="flex flex-col">
-              <span className="font-display leading-none text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">EXAMORA</span>
-              <span className="text-[10px] text-teal-700 dark:text-teal-400 font-bold tracking-widest uppercase">Accessible Assessments</span>
+            <div className="w-9 h-9 rounded-xl bg-[#090D16] dark:bg-indigo-700 flex items-center justify-center p-1.5 shadow-xs border border-slate-800 dark:border-indigo-500/40">
+              <img
+                src="/logo.png"
+                alt="Examora Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Examora</span>
+              <span className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 font-mono text-[10px] font-bold">
+                2.0
+              </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Desktop Centered Navigation Pill */}
+          <div className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-xl bg-slate-100/80 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800">
             {!isAuthenticated ? (
               <>
                 <Link
@@ -86,15 +90,15 @@ export const Navbar: React.FC = () => {
                 </Link>
                 <a
                   href="/#features"
-                  className="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-white dark:hover:bg-slate-800 transition-colors"
                 >
                   Features
                 </a>
                 <a
                   href="/#how-it-works"
-                  className="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-700 dark:hover:text-teal-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-white dark:hover:bg-slate-800 transition-colors"
                 >
-                  How It Works
+                  Workflow
                 </a>
               </>
             ) : user?.role === 'student' ? (
@@ -103,28 +107,28 @@ export const Navbar: React.FC = () => {
                   to="/student/dashboard"
                   className={navLinkClass('/student/dashboard')}
                 >
-                  <LayoutDashboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
                   Dashboard
                 </Link>
                 <Link
                   to="/student/exams"
                   className={navLinkClass('/student/exams')}
                 >
-                  <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   Available Exams
                 </Link>
                 <Link
                   to="/student/results"
                   className={navLinkClass('/student/results')}
                 >
-                  <CheckCircle2 className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                   My Results
                 </Link>
                 <Link
                   to="/student/profile"
                   className={navLinkClass('/student/profile')}
                 >
-                  <UserCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <UserCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   Accessibility Profile
                 </Link>
               </>
@@ -134,14 +138,14 @@ export const Navbar: React.FC = () => {
                   to="/faculty/dashboard"
                   className={navLinkClass('/faculty/dashboard')}
                 >
-                  <LayoutDashboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
                   Faculty Dashboard
                 </Link>
                 <Link
                   to="/faculty/exams/new"
                   className={navLinkClass('/faculty/exams/new')}
                 >
-                  <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                   Create Examination
                 </Link>
               </>
@@ -151,7 +155,7 @@ export const Navbar: React.FC = () => {
                   to="/admin/dashboard"
                   className={navLinkClass('/admin/dashboard')}
                 >
-                  <LayoutDashboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />
                   Admin Overview
                 </Link>
               </>
@@ -159,15 +163,15 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Desktop User profile / Auth buttons */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={triggerKeyboardShortcutsModal}
               aria-label="Keyboard shortcuts guide (Alt+K)"
               title="Keyboard shortcuts guide (Alt+K)"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
-              <Keyboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <Keyboard className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               <span>Shortcuts</span>
               <kbd className="hidden lg:inline px-1.5 py-0.5 text-[10px] font-mono bg-slate-100 dark:bg-slate-800 rounded border border-slate-300 dark:border-slate-600">
                 Alt+K
@@ -178,34 +182,34 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/login"
                   id="nav-btn-signin"
-                  className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
+                  className="px-3.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
                   id="nav-btn-register"
-                  className="px-4 py-2 text-sm font-bold text-white bg-teal-600 hover:bg-teal-500 rounded-xl shadow-sm transition-all focus:ring-4 focus:ring-teal-300"
+                  className="px-4 py-1.5 text-xs font-bold text-white bg-indigo-700 hover:bg-indigo-600 rounded-lg shadow-xs transition-all"
                 >
                   Register
                 </Link>
               </>
             ) : (
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{user?.full_name}</span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300">
+              <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2 px-3 py-1.5 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
+                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">{user?.full_name}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 border border-indigo-200/70 dark:border-indigo-800">
                     {user?.role}
                   </span>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="p-2 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-4 focus:ring-rose-300"
+                  className="p-2 text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 transition-colors rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                   aria-label="Log out of Examora"
                   title="Logout"
                 >
-                  <LogOut className="w-5 h-5" />
+                  <LogOut className="w-4 h-4" />
                 </button>
               </div>
             )}
@@ -216,7 +220,7 @@ export const Navbar: React.FC = () => {
             <button
               ref={mobileMenuToggleRef}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-4 focus:ring-teal-400"
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-4 focus:ring-indigo-400"
               aria-label="Toggle mobile navigation menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -242,7 +246,7 @@ export const Navbar: React.FC = () => {
             className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <span className="flex items-center gap-2">
-              <Keyboard className="w-4 h-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <Keyboard className="w-4 h-4 text-indigo-700 dark:text-indigo-400" aria-hidden="true" />
               Keyboard Shortcuts Guide
             </span>
             <kbd className="px-1.5 py-0.5 font-mono text-[10px] rounded border border-slate-300 dark:border-slate-600">Alt+K</kbd>
@@ -254,7 +258,7 @@ export const Navbar: React.FC = () => {
                 onClick={closeMobileMenu}
                 className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
-                <Home className="w-4 h-4 text-teal-600" />
+                <Home className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                 <span>Home</span>
               </Link>
               <Link
@@ -267,7 +271,7 @@ export const Navbar: React.FC = () => {
               <Link
                 to="/register"
                 onClick={closeMobileMenu}
-                className="block w-full text-center py-2.5 rounded-xl bg-teal-600 text-white text-sm font-bold"
+                className="block w-full text-center py-2.5 rounded-xl bg-indigo-700 text-white text-sm font-bold"
               >
                 Create Account
               </Link>
@@ -276,7 +280,7 @@ export const Navbar: React.FC = () => {
             <div className="space-y-2">
               <div className="px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl mb-3 flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{user?.full_name}</span>
-                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200">
+                <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
                   {user?.role}
                 </span>
               </div>
@@ -288,7 +292,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <LayoutDashboard className="w-4 h-4 text-teal-600" />
+                    <LayoutDashboard className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     Student Dashboard
                   </Link>
                   <Link
@@ -296,7 +300,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <BookOpen className="w-4 h-4 text-teal-600" />
+                    <BookOpen className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     Available Examinations
                   </Link>
                   <Link
@@ -304,7 +308,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-teal-600" />
+                    <CheckCircle2 className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     My Results
                   </Link>
                   <Link
@@ -312,7 +316,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <UserCheck className="w-4 h-4 text-teal-600" />
+                    <UserCheck className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     Accessibility Profile
                   </Link>
                 </>
@@ -325,7 +329,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <LayoutDashboard className="w-4 h-4 text-teal-600" />
+                    <LayoutDashboard className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     Faculty Dashboard
                   </Link>
                   <Link
@@ -333,7 +337,7 @@ export const Navbar: React.FC = () => {
                     onClick={closeMobileMenu}
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
-                    <BookOpen className="w-4 h-4 text-teal-600" />
+                    <BookOpen className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                     Create Examination
                   </Link>
                 </>
@@ -345,7 +349,7 @@ export const Navbar: React.FC = () => {
                   onClick={closeMobileMenu}
                   className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
-                  <LayoutDashboard className="w-4 h-4 text-teal-600" />
+                  <LayoutDashboard className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
                   Admin Dashboard
                 </Link>
               )}

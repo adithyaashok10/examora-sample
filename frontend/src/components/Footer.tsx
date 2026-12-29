@@ -3,24 +3,26 @@ import { HeartHandshake, ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="bg-slate-950 text-slate-300 py-14 border-t border-slate-800/80 transition-colors">
+    <footer className="bg-[#090D16] text-slate-300 py-14 border-t border-slate-800/90 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-3 text-white font-display font-bold text-xl mb-3">
-              <img
-                src="/logo.png"
-                alt="Examora Logo"
-                className="w-9 h-9 object-contain shrink-0 rounded-lg"
-              />
-              <span className="tracking-tight">EXAMORA</span>
+            <div className="flex items-center gap-2.5 text-white font-display font-bold text-xl mb-3">
+              <div className="w-8 h-8 rounded-lg bg-indigo-700 flex items-center justify-center p-1 border border-indigo-500/40">
+                <img
+                  src="/logo.png"
+                  alt="Examora Logo"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <span className="tracking-tight">Examora 2.0</span>
             </div>
             <p className="text-sm text-slate-300 max-w-md leading-relaxed">
-              AI-Assisted Accessible Digital Examination Platform built to empower students with blindness, low vision, and color blindness through adaptive assessment workspaces and automated WCAG validation.
+              Precision Digital Examination Portal engineered to empower blind, low-vision, and color-blind learners through voice dictation, structural MathML, and deterministic WCAG 2.2 AA validation.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-950/80 border border-teal-800 text-xs font-semibold text-teal-300">
-              <ShieldCheck className="w-4 h-4 text-teal-400" aria-hidden="true" />
-              <span>WCAG 2.0 &amp; 2.2 Level AA Conformance Architecture</span>
+            <div className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-semibold text-indigo-300">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+              <span>WCAG 2.0 &amp; 2.2 Level AA Assessment Studio</span>
             </div>
           </div>
 

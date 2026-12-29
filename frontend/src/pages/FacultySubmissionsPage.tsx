@@ -99,7 +99,7 @@ export const FacultySubmissionsPage: React.FC = () => {
   if (loading) {
     return (
       <div className="max-w-6xl mx-auto py-24 text-center">
-        <div className="w-10 h-10 border-4 border-teal-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
         <p className="font-bold text-slate-600 dark:text-slate-400">Loading Student Submissions...</p>
       </div>
     );
@@ -121,14 +121,14 @@ export const FacultySubmissionsPage: React.FC = () => {
       <div>
         <Link
           to="/faculty/dashboard"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-teal-600 mb-2"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-700 dark:hover:text-indigo-400 mb-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Faculty Dashboard
         </Link>
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-white flex items-center gap-3">
-              <Users className="w-8 h-8 text-teal-600" />
+            <h1 className="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-3">
+              <Users className="w-8 h-8 text-indigo-700 dark:text-indigo-400" />
               Examination Submissions & Grading
             </h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -147,21 +147,21 @@ export const FacultySubmissionsPage: React.FC = () => {
 
       {/* Analytics Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Total Submissions</span>
           <div className="text-3xl font-black text-slate-900 dark:text-white">{overview?.total_submissions}</div>
           <div className="text-xs text-slate-500">Recorded student sessions</div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">Evaluated Records</span>
           <div className="text-3xl font-black text-emerald-600">{overview?.evaluated_submissions}</div>
           <div className="text-xs text-slate-500">Graded and published</div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-600">Class Average</span>
-          <div className="text-3xl font-black text-teal-600">{overview?.average_score} Marks</div>
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Class Average</span>
+          <div className="text-3xl font-black text-indigo-700 dark:text-indigo-400">{overview?.average_score} Marks</div>
           <div className="text-xs text-slate-500">
             {overview && overview.total_marks > 0
               ? `${Math.round((overview.average_score / overview.total_marks) * 100)}% overall performance`
@@ -169,7 +169,7 @@ export const FacultySubmissionsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm space-y-1">
+        <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-soft space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-amber-600">Total Marks</span>
           <div className="text-3xl font-black text-amber-600">{overview?.total_marks}</div>
           <div className="text-xs text-slate-500">Maximum assessment score</div>
@@ -177,7 +177,7 @@ export const FacultySubmissionsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-soft space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 absolute left-3.5 top-3 text-slate-400" />
@@ -186,7 +186,7 @@ export const FacultySubmissionsPage: React.FC = () => {
               placeholder="Search by student name or email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500 text-slate-900 dark:text-white"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"
             />
           </div>
 
@@ -237,7 +237,7 @@ export const FacultySubmissionsPage: React.FC = () => {
                           sub.status === 'evaluated'
                             ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                             : sub.status === 'submitted'
-                            ? 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300'
+                            ? 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300'
                             : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
                         }`}
                       >
@@ -281,7 +281,7 @@ export const FacultySubmissionsPage: React.FC = () => {
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => handleOpenDetail(sub.submission_id)}
-                        className="px-3.5 py-1.5 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 text-teal-700 dark:text-teal-300 rounded-lg text-xs font-bold border border-teal-200 dark:border-teal-800 inline-flex items-center gap-1 shadow-sm"
+                        className="px-3.5 py-1.5 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-bold border border-indigo-200 dark:border-indigo-800 inline-flex items-center gap-1 shadow-sm"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>Review & Grade</span>
@@ -305,7 +305,7 @@ export const FacultySubmissionsPage: React.FC = () => {
           aria-labelledby="submission-evaluation-modal-title"
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <h2 id="submission-evaluation-modal-title" className="text-xl font-black text-slate-900 dark:text-white">
@@ -343,7 +343,7 @@ export const FacultySubmissionsPage: React.FC = () => {
                         className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-4"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <span className="px-2.5 py-1 bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 font-black text-xs rounded-lg uppercase">
+                          <span className="px-2.5 py-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 font-black text-xs rounded-lg uppercase">
                             Q{ans.question_number} &bull; {ans.question_type} ({ans.marks} Marks)
                           </span>
                           <span className="text-xs font-semibold text-slate-500">
@@ -390,7 +390,7 @@ export const FacultySubmissionsPage: React.FC = () => {
                             </button>
                           </div>
                           {ans.question_type === 'mcq' ? (
-                            <div className="text-xs font-black text-teal-600 dark:text-teal-400">
+                            <div className="text-xs font-black text-indigo-700 dark:text-indigo-400">
                               Selected: Option {ans.selected_option_label} - {ans.selected_option_text || '(Not Answered)'}
                             </div>
                           ) : ans.question_type === 'programming' ? (
@@ -481,7 +481,7 @@ export const FacultySubmissionsPage: React.FC = () => {
                   <button
                     onClick={handleSaveGrades}
                     disabled={savingGrades}
-                    className="px-6 py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2"
+                    className="px-6 py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-2"
                   >
                     <Check className="w-4 h-4" />
                     <span>{savingGrades ? 'Saving Evaluation...' : 'Save & Publish Evaluation'}</span>
