@@ -260,6 +260,27 @@ class DocumentUploadResponse(BaseModel):
     file_size_bytes: int
     extraction_status: str
     extracted_questions_count: int
+    error_message: Optional[str] = None
+    created_at: datetime
+
+
+class DocumentStatusResponse(BaseModel):
+    document_id: int
+    exam_id: int
+    original_filename: str
+    file_type: str
+    file_size_bytes: int
+    extraction_status: str
+    processing_progress: int = 100
+    processing_stage: str = "completed"
+    total_pages: int = 1
+    pages_processed: int = 1
+    scanned_pages_count: int = 0
+    native_text_pages_count: int = 1
+    images_extracted_count: int = 0
+    extracted_questions_count: int = 0
+    ocr_applied: bool = False
+    error_message: Optional[str] = None
     created_at: datetime
 
 
@@ -309,6 +330,7 @@ class ExtractedContentResponse(BaseModel):
     page_previews: Optional[List[str]] = []
     examination_metadata: Optional[Dict[str, Any]] = None
     instructions: Optional[List[str]] = []
+    error_message: Optional[str] = None
 
 
 # --- Accessibility Validation Schemas ---

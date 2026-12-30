@@ -1,7 +1,9 @@
 import os
+import io
 import re
 import uuid
-from typing import Dict, Any, List, Tuple, Optional
+from typing import Dict, Any, List, Tuple, Optional, Callable
+from PIL import Image
 import docx
 import pymupdf
 
@@ -50,16 +52,26 @@ class DocumentProcessingEngine:
         file_path: str,
         file_type: str,
         doc_id: Optional[Any] = None,
-        force_ocr: bool = False
+        force_ocr: bool = False,
+        progress_callback: Optional[Callable[[str, int, int, int], None]] = None,
     ) -> Dict[str, Any]:
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"File not found: {file_path}")
 
         ext = file_type.lower().replace(".", "")
         if ext == "pdf":
-            return cls._process_pdf(file_path, doc_id=doc_id, force_ocr=force_ocr)
+            return cls._process_pdf(
+                file_path,
+                doc_id=doc_id,
+                force_ocr=force_ocr,
+                progress_callback=progress_callback,
+            )
         elif ext in ("docx", "doc"):
-            return cls._process_docx(file_path)
+            return cls._process_docx(
+                file_path,
+                doc_id=doc_id,
+                progress_callback=progress_callback,
+            )
         elif ext in ("txt", "text", "md"):
             return cls._process_txt(file_path)
         else:
@@ -70,11 +82,15 @@ class DocumentProcessingEngine:
         cls,
         file_path: str,
         doc_id: Optional[Any] = None,
-        force_ocr: bool = False
+        force_ocr: bool = False,
+        progress_callback: Optional[Callable[[str, int, int, int], None]] = None,
     ) -> Dict[str, Any]:
         doc = pymupdf.open(file_path)
         total_pages = len(doc)
         document_key = str(doc_id or uuid.uuid4().hex[:8])
+
+        if progress_callback:
+            progress_callback("extracting_pages", 0, total_pages, 5)
 
         scanned_pages_count = 0
         native_text_pages_count = 0
@@ -148,6 +164,9 @@ class DocumentProcessingEngine:
             layout_text = OCREngine.extract_layout_aware_text(page)
 
             if is_scanned or force_ocr:
+                if progress_callback:
+                    pct = 10 + int(((page_idx + 0.5) / max(1, total_pages)) * 70)
+                    progress_callback("running_ocr", page_idx + 1, total_pages, pct)
                 if len(native_text.strip()) < 30:
                     ocr_res = OCREngine.ocr_pdf_page(page, dpi=200, full=True)
                     ocr_text = ocr_res.get("text", "")
@@ -181,8 +200,14 @@ class DocumentProcessingEngine:
                 "preview_url": preview_url,
                 "is_scanned": is_scanned
             })
+            if progress_callback:
+                pct = 10 + int(((page_idx + 1) / max(1, total_pages)) * 70)
+                progress_callback("extracting_pages", page_idx + 1, total_pages, pct)
 
         doc.close()
+
+        if progress_callback:
+            progress_callback("reconstructing_questions", total_pages, total_pages, 85)
 
         # 6. Reconstruct structured questions with document classification
         questions, exam_meta, instructions, headings = QuestionReconstructor.reconstruct_from_document(
@@ -205,14 +230,22 @@ class DocumentProcessingEngine:
             len(all_extracted_images) > 0
         )
 
+        if progress_callback:
+            progress_callback("completed", total_pages, total_pages, 100)
+
+        unique_images_count = sum(1 for img in all_extracted_images if not img.get("is_duplicate"))
+
         return {
             "file_type": "pdf",
             "total_pages": total_pages,
+            "pages_processed": total_pages,
+            "processing_stage": "completed",
+            "processing_progress": 100,
             "scanned_pages_count": scanned_pages_count,
             "native_text_pages_count": native_text_pages_count,
             "ocr_applied": ocr_applied,
-            "total_images_found": len(all_extracted_images),
-            "images_extracted_count": len(all_extracted_images),
+            "total_images_found": unique_images_count,
+            "images_extracted_count": unique_images_count,
             "tables_found": all_tables,
             "raw_text_length": sum(len(p["text"]) for p in pages_data),
             "headings_found": headings_found,
@@ -228,7 +261,88 @@ class DocumentProcessingEngine:
         }
 
     @classmethod
-    def _process_docx(cls, file_path: str) -> Dict[str, Any]:
+    def _extract_docx_images(cls, doc: docx.document.Document, doc_key: str) -> List[Dict[str, Any]]:
+        """Extracts and perceptually deduplicates embedded images from a DOCX package."""
+        extracted: List[Dict[str, Any]] = []
+        seen_records: List[Dict[str, Any]] = []
+
+        for rel in doc.part.rels.values():
+            try:
+                if "image" not in str(rel.reltype).lower():
+                    continue
+                part = rel.target_part
+                image_bytes = part.blob
+                if not image_bytes:
+                    continue
+
+                with Image.open(io.BytesIO(image_bytes)) as im:
+                    width, height = im.size
+                    fmt = (im.format or "PNG").lower()
+
+                if width < 25 or height < 25:
+                    continue
+
+                sha = ImageProcessor.compute_sha256(image_bytes)
+                dhash = ImageProcessor.compute_dhash(image_bytes)
+                aspect_ratio = round(width / max(1, height), 2)
+
+                is_dup = False
+                for prev in seen_records:
+                    if prev["sha256"] == sha:
+                        is_dup = True
+                        break
+                    dist = ImageProcessor.hamming_distance(dhash, prev["dhash"])
+                    if dist <= 3 and abs(aspect_ratio - prev["aspect_ratio"]) < 0.15:
+                        is_dup = True
+                        break
+                if is_dup:
+                    continue
+
+                img_id = uuid.uuid4().hex[:12]
+                ext = "jpg" if fmt in ("jpeg", "jpg") else "png"
+                filename = f"docx_{doc_key}_{img_id}.{ext}"
+                target_path = os.path.join(ImageProcessor.get_extracted_images_dir(), filename)
+                with open(target_path, "wb") as f:
+                    f.write(image_bytes)
+
+                img_type = "equation" if (width > height * 2.5 and height < 200) else "diagram"
+                rec = {
+                    "image_id": img_id,
+                    "image_url": f"/uploads/extracted_images/{filename}",
+                    "local_path": target_path,
+                    "page_number": 1,
+                    "bbox": [0.0, 0.0, float(width), float(height)],
+                    "width": width,
+                    "height": height,
+                    "aspect_ratio": aspect_ratio,
+                    "area_ratio": 0.25,
+                    "is_full_page_scan": False,
+                    "sha256": sha,
+                    "dhash": dhash,
+                    "image_type": img_type,
+                    "raw_bytes": image_bytes,
+                    "is_duplicate": False,
+                    "alt_text": None,
+                    "ocr_text": None,
+                }
+                seen_records.append(rec)
+                extracted.append(rec)
+            except Exception:
+                continue
+
+        return extracted
+
+    @classmethod
+    def _process_docx(
+        cls,
+        file_path: str,
+        doc_id: Optional[Any] = None,
+        progress_callback: Optional[Callable[[str, int, int, int], None]] = None,
+    ) -> Dict[str, Any]:
+        doc_key = str(doc_id or uuid.uuid4().hex[:8])
+        if progress_callback:
+            progress_callback("extracting_pages", 0, 1, 15)
+
         doc = docx.Document(file_path)
         full_text = ""
         tables_found = []
@@ -264,6 +378,11 @@ class DocumentProcessingEngine:
                         table_dict["rows"].append([cell.text.strip() for cell in row.cells])
             tables_found.append(table_dict)
 
+        extracted_images = cls._extract_docx_images(doc, doc_key)
+
+        if progress_callback:
+            progress_callback("reconstructing_questions", 1, 1, 80)
+
         page_data = [{
             "page_number": 1,
             "text": full_text,
@@ -272,18 +391,25 @@ class DocumentProcessingEngine:
         }]
         questions, exam_meta, instructions, headings = QuestionReconstructor.reconstruct_from_document(
             pages_data=page_data,
-            extracted_images=[],
+            extracted_images=extracted_images,
             tables_found=tables_found
         )
 
+        if progress_callback:
+            progress_callback("completed", 1, 1, 100)
+
+        img_count = len(extracted_images) if extracted_images else len(doc.inline_shapes)
         return {
             "file_type": "docx",
             "total_pages": 1,
+            "pages_processed": 1,
+            "processing_stage": "completed",
+            "processing_progress": 100,
             "scanned_pages_count": 0,
             "native_text_pages_count": 1,
             "ocr_applied": False,
-            "total_images_found": len(doc.inline_shapes),
-            "images_extracted_count": len(doc.inline_shapes),
+            "total_images_found": img_count,
+            "images_extracted_count": img_count,
             "tables_found": tables_found,
             "headings_found": headings_found,
             "raw_text_length": len(full_text),
@@ -293,7 +419,7 @@ class DocumentProcessingEngine:
             "structural_headings": headings,
             "page_previews": [],
             "confidence_score": 0.92 if questions else 0.50,
-            "requires_manual_verification": len(questions) == 0 or len(doc.inline_shapes) > 0 or len(tables_found) > 0,
+            "requires_manual_verification": len(questions) == 0 or img_count > 0 or len(tables_found) > 0,
             "verification_pending_count": len(questions)
         }
 

@@ -1,9 +1,9 @@
 import os
 import uuid
 import datetime
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Body, status, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Form, Body, status, Query
 from fastapi.responses import FileResponse
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.orm.attributes import flag_modified
 from typing import Optional, List, Dict, Any
 
@@ -13,7 +13,7 @@ from backend.app.models.models import (
     User, Exam, DocumentUpload, Question, QuestionOption, QuestionType
 )
 from backend.app.schemas.schemas import (
-    DocumentUploadResponse, ExtractedContentResponse, ExtractedQuestionSchema
+    DocumentUploadResponse, DocumentStatusResponse, ExtractedContentResponse, ExtractedQuestionSchema
 )
 from backend.app.document_processing.extractor import DocumentProcessingEngine
 from backend.app.security.deps import require_faculty, log_audit_action
@@ -22,10 +22,93 @@ from backend.app.ai.ai_service import AIService
 router = APIRouter(prefix="/documents", tags=["Document Processing"])
 
 
+def _build_status_response(doc_upload: DocumentUpload) -> DocumentStatusResponse:
+    raw = doc_upload.raw_extracted_data or {}
+    status_val = doc_upload.extraction_status or "pending"
+    default_prog = 100 if status_val == "completed" else (0 if status_val == "failed" else 15)
+    default_stage = "completed" if status_val == "completed" else ("failed" if status_val == "failed" else "queued")
+    return DocumentStatusResponse(
+        document_id=doc_upload.id,
+        exam_id=doc_upload.exam_id,
+        original_filename=doc_upload.original_filename,
+        file_type=doc_upload.file_type,
+        file_size_bytes=doc_upload.file_size_bytes,
+        extraction_status=status_val,
+        processing_progress=int(raw.get("processing_progress", default_prog)),
+        processing_stage=str(raw.get("processing_stage", default_stage)),
+        total_pages=int(raw.get("total_pages", 1)),
+        pages_processed=int(raw.get("pages_processed", 1 if status_val == "completed" else 0)),
+        scanned_pages_count=int(raw.get("scanned_pages_count", 0)),
+        native_text_pages_count=int(raw.get("native_text_pages_count", 0)),
+        images_extracted_count=int(raw.get("images_extracted_count", 0)),
+        extracted_questions_count=doc_upload.extracted_questions_count or 0,
+        ocr_applied=bool(raw.get("ocr_applied", False)),
+        error_message=doc_upload.error_message,
+        created_at=doc_upload.created_at,
+    )
+
+
+def _run_document_processing_task(
+    document_id: int,
+    bind_engine: Any,
+    file_path: str,
+    file_ext: str,
+    doc_token: str,
+    force_ocr: bool = False,
+) -> None:
+    LocalSession = sessionmaker(autocommit=False, autoflush=False, bind=bind_engine)
+    db = LocalSession()
+    try:
+        doc_upload = db.query(DocumentUpload).filter(DocumentUpload.id == document_id).first()
+        if not doc_upload:
+            return
+
+        def on_progress(stage: str, pages_done: int, total_pages: int, percent: int) -> None:
+            current_raw = dict(doc_upload.raw_extracted_data or {})
+            current_raw["processing_stage"] = stage
+            current_raw["pages_processed"] = pages_done
+            current_raw["total_pages"] = max(1, total_pages)
+            current_raw["processing_progress"] = percent
+            doc_upload.raw_extracted_data = current_raw
+            flag_modified(doc_upload, "raw_extracted_data")
+            db.commit()
+
+        extraction_result = DocumentProcessingEngine.process_file(
+            file_path,
+            file_ext,
+            doc_id=doc_token,
+            force_ocr=force_ocr,
+            progress_callback=on_progress,
+        )
+        extracted_questions = extraction_result.get("questions", [])
+        doc_upload.raw_extracted_data = extraction_result
+        doc_upload.extracted_questions_count = len(extracted_questions)
+        doc_upload.extraction_status = "completed"
+        doc_upload.error_message = None
+        flag_modified(doc_upload, "raw_extracted_data")
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        doc_upload = db.query(DocumentUpload).filter(DocumentUpload.id == document_id).first()
+        if doc_upload:
+            current_raw = dict(doc_upload.raw_extracted_data or {})
+            current_raw["processing_stage"] = "failed"
+            current_raw["processing_progress"] = 0
+            doc_upload.raw_extracted_data = current_raw
+            doc_upload.extraction_status = "failed"
+            doc_upload.error_message = str(e)
+            flag_modified(doc_upload, "raw_extracted_data")
+            db.commit()
+    finally:
+        db.close()
+
+
 @router.post("/upload", response_model=DocumentUploadResponse, status_code=status.HTTP_201_CREATED)
 async def upload_examination_document(
+    background_tasks: BackgroundTasks,
     exam_id: int = Form(...),
     file: UploadFile = File(...),
+    async_process: bool = Form(default=False),
     current_user: User = Depends(require_faculty),
     db: Session = Depends(get_db)
 ):
@@ -36,7 +119,7 @@ async def upload_examination_document(
         raise HTTPException(status_code=403, detail="Unauthorized")
 
     # Validate extension
-    file_ext = os.path.splitext(file.filename)[1].lower()
+    file_ext = os.path.splitext(file.filename or "")[1].lower()
     if file_ext not in settings.ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
@@ -67,21 +150,69 @@ async def upload_examination_document(
 
     doc_token = uuid.uuid4().hex[:8]
 
-    # Process file with document extraction engine
+    if async_process:
+        doc_upload = DocumentUpload(
+            exam_id=exam_id,
+            original_filename=file.filename or safe_filename,
+            stored_path=file_path,
+            file_size_bytes=file_size_bytes,
+            file_type=file_ext.replace(".", ""),
+            extraction_status="processing",
+            extracted_questions_count=0,
+            raw_extracted_data={
+                "processing_stage": "queued",
+                "processing_progress": 5,
+                "pages_processed": 0,
+                "total_pages": 1,
+            },
+            error_message=None,
+        )
+        db.add(doc_upload)
+        db.commit()
+        db.refresh(doc_upload)
+
+        background_tasks.add_task(
+            _run_document_processing_task,
+            doc_upload.id,
+            db.get_bind(),
+            file_path,
+            file_ext,
+            doc_token,
+            False,
+        )
+
+        log_audit_action(
+            db, current_user.id, "UPLOAD_DOCUMENT", "document", str(doc_upload.id),
+            {"filename": file.filename, "async_process": True}
+        )
+
+        return DocumentUploadResponse(
+            document_id=doc_upload.id,
+            exam_id=exam_id,
+            original_filename=doc_upload.original_filename,
+            file_type=doc_upload.file_type,
+            file_size_bytes=doc_upload.file_size_bytes,
+            extraction_status=doc_upload.extraction_status,
+            extracted_questions_count=0,
+            error_message=None,
+            created_at=doc_upload.created_at,
+        )
+
+    # Process file synchronously with document extraction engine
     try:
         extraction_result = DocumentProcessingEngine.process_file(file_path, file_ext, doc_id=doc_token)
         extracted_questions = extraction_result.get("questions", [])
         status_val = "completed"
         err_msg = None
     except Exception as e:
-        extraction_result = {}
+        extraction_result = {"processing_stage": "failed", "processing_progress": 0}
         extracted_questions = []
         status_val = "failed"
         err_msg = str(e)
 
     doc_upload = DocumentUpload(
         exam_id=exam_id,
-        original_filename=file.filename,
+        original_filename=file.filename or safe_filename,
         stored_path=file_path,
         file_size_bytes=file_size_bytes,
         file_type=file_ext.replace(".", ""),
@@ -107,8 +238,45 @@ async def upload_examination_document(
         file_size_bytes=doc_upload.file_size_bytes,
         extraction_status=doc_upload.extraction_status,
         extracted_questions_count=doc_upload.extracted_questions_count,
+        error_message=doc_upload.error_message,
         created_at=doc_upload.created_at
     )
+
+
+@router.get("/exam/{exam_id}", response_model=List[DocumentStatusResponse])
+def list_exam_documents(
+    exam_id: int,
+    current_user: User = Depends(require_faculty),
+    db: Session = Depends(get_db),
+):
+    exam = db.query(Exam).filter(Exam.id == exam_id).first()
+    if not exam:
+        raise HTTPException(status_code=404, detail="Exam not found")
+    if current_user.role != "admin" and exam.faculty_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+
+    uploads = (
+        db.query(DocumentUpload)
+        .filter(DocumentUpload.exam_id == exam_id)
+        .order_by(DocumentUpload.created_at.desc())
+        .all()
+    )
+    return [_build_status_response(u) for u in uploads]
+
+
+@router.get("/{document_id}/status", response_model=DocumentStatusResponse)
+def get_document_processing_status(
+    document_id: int,
+    current_user: User = Depends(require_faculty),
+    db: Session = Depends(get_db),
+):
+    doc_upload = db.query(DocumentUpload).filter(DocumentUpload.id == document_id).first()
+    if not doc_upload:
+        raise HTTPException(status_code=404, detail="Document not found")
+    exam = doc_upload.exam
+    if current_user.role != "admin" and exam.faculty_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Unauthorized")
+    return _build_status_response(doc_upload)
 
 
 @router.get("/{document_id}/extracted-content", response_model=ExtractedContentResponse)
@@ -177,7 +345,8 @@ def get_extracted_content(
         verification_pending_count=pending_count,
         page_previews=raw_data.get("page_previews", []),
         examination_metadata=raw_data.get("examination_metadata", {}),
-        instructions=raw_data.get("instructions", [])
+        instructions=raw_data.get("instructions", []),
+        error_message=doc_upload.error_message,
     )
 
 
